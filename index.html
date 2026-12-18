@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="檸檬煮食">
+<title>檸檬煮食記錄</title>
+<style>
+:root{--bg:#fff8e6;--card:#fffdf7;--ink:#3d3425;--muted:#7a6f5c;--lemon:#f5c542;--soft:#fdeec3;--line:#eadfc6;--good:#5a9e6f;--bad:#c96f4a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;line-height:1.6}
+main{max-width:680px;margin:0 auto;padding:20px 16px 48px}h1{font-size:26px;margin:4px 0 2px}.sub{color:var(--muted);margin:0 0 14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:14px 0}h2{font-size:18px;margin:0 0 10px}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{border:0;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:700;cursor:pointer}
+.primary{background:var(--lemon);color:#4a3800;width:100%;margin-top:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:15px;cursor:pointer}.chip.on{background:var(--lemon);border-color:var(--lemon);font-weight:700}
+.rec{border-bottom:1px dashed var(--line);padding:12px 0}.rec:last-child{border:0}.rec b{font-size:17px}.meta{color:var(--muted);font-size:14px}
+.tag{display:inline-block;border-radius:999px;padding:0 10px;font-size:13px;font-weight:700;color:#fff}.love{background:var(--good)}.ok{background:#d9a441}.no{background:var(--bad)}
+.del{float:right;background:none;color:var(--muted);font-size:14px;padding:2px 6px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.stat{background:var(--soft);border-radius:12px;padding:10px 2px}.stat b{display:block;font-size:22px}
+#status{font-size:14px;color:var(--muted);margin-top:8px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1>🍋 檸檬煮食記錄</h1>
+<p class="sub">煮了什麼、吃得如何，都記下來。兩個人用同一個連結，資料同步。</p>
+<section><div class="stats">
+<div class="stat"><b id="sTotal">0</b>總記錄</div>
+<div class="stat"><b id="sLove">0</b>愛吃</div>
+<div class="stat"><b id="sWeek">0</b>本週</div>
+</div></section>
+<section>
+<h2>新增記錄</h2>
+<label>常用菜一鍵帶入（點了再補反應就好）</label>
+<div class="chips" id="preset">
+<button type="button" class="chip" data-dish="牛肉時蔬燉飯" data-ing="牛絞肉、洋蔥、牛番茄、南瓜、紅蘿蔔、花椰菜、白飯">🥩 牛肉時蔬燉飯</button>
+<button type="button" class="chip" data-dish="奶油鮭魚炊飯" data-ing="米、寶寶鮭魚、洋蔥、鴻禧菇、玉米筍、無鹽奶油">🐟 奶油鮭魚炊飯</button>
+</div>
+<label>日期</label><input type="date" id="date">
+<label>菜名</label><input id="dish" placeholder="例如：牛肉時蔬燉飯">
+<label>食材</label><input id="ingredients" placeholder="例如：牛絞肉、洋蔥、番茄、南瓜、紅蘿蔔、花椰菜、白飯">
+<label>檸檬的反應</label>
+<div class="chips" id="reaction">
+<button type="button" class="chip" data-v="愛吃">😋 愛吃</button>
+<button type="button" class="chip" data-v="普通">😐 普通</button>
+<button type="button" class="chip" data-v="不吃">🙅 不吃</button>
+</div>
+<label>吃了多少</label>
+<div class="chips" id="amount">
+<button type="button" class="chip" data-v="吃光">吃光</button>
+<button type="button" class="chip" data-v="大半">大半</button>
+<button type="button" class="chip" data-v="一半">一半</button>
+<button type="button" class="chip" data-v="幾口">幾口</button>
+</div>
+<label>備註</label><textarea id="note" rows="2" placeholder="例如：花椰菜挑掉、玉米筍要切更小"></textarea>
+<button class="primary" id="save">儲存記錄</button>
+<div id="status"></div>
+</section>
+<section>
+<h2>歷史記錄</h2>
+<div class="chips" id="filter">
+<button type="button" class="chip on" data-v="">全部</button>
+<button type="button" class="chip" data-v="愛吃">😋 愛吃</button>
+<button type="button" class="chip" data-v="不吃">🙅 不吃</button>
+</div>
+<div id="list"></div>
+</section>
+</main>
+<script>
+// ===== 設定：部署 Apps Script 後，把網址貼在這裡 =====
+const API_URL = "https://script.google.com/macros/s/AKfycbzpsMxcKUAYz_gPFSLfggW1_vMrQEQAJzOAKOFzehmY16LKyz7aEykjx1I_BjdtAo2HTA/exec";
+// =====================================================
+let records=[], reaction="", amount="", filter="";
+const $=id=>document.getElementById(id);
+// 用本機日期，避免台灣早上 8 點前被 UTC 算成昨天
+const now=new Date();
+$("date").value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("preset").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;$("dish").value=b.dataset.dish;$("ingredients").value=b.dataset.ing;$("status").textContent="已帶入「"+b.dataset.dish+"」，選反應和吃了多少就能儲存";});
+function chips(id,set){$(id).addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;[...$(id).children].forEach(c=>c.classList.remove("on"));b.classList.add("on");set(b.dataset.v);});}
+chips("reaction",v=>reaction=v);chips("amount",v=>amount=v);chips("filter",v=>{filter=v;render();});
+async function load(){
+  if(API_URL){try{const r=await fetch(API_URL+"?action=list");records=await r.json();$("status").textContent="已同步雲端資料";}
+  catch(e){$("status").textContent="雲端讀取失敗，顯示本機資料";records=JSON.parse(localStorage.getItem("lemonFood")||"[]");}}
+  else{records=JSON.parse(localStorage.getItem("lemonFood")||"[]");$("status").textContent="尚未設定雲端，目前存在這支手機";}
+  render();
+}
+function render(){
+  const weekAgo=Date.now()-7*864e5;
+  $("sTotal").textContent=records.length;
+  $("sLove").textContent=records.filter(r=>r.reaction==="愛吃").length;
+  $("sWeek").textContent=records.filter(r=>new Date(r.date)>weekAgo).length;
+  const rows=records.filter(r=>!filter||r.reaction===filter).sort((a,b)=>b.date.localeCompare(a.date));
+  $("list").innerHTML=rows.length?rows.map(r=>`<div class="rec"><button class="del" onclick="del('${esc(r.id)}')">刪除</button><b>${esc(r.dish)}</b> ${r.reaction?`<span class="tag ${r.reaction==="愛吃"?"love":r.reaction==="不吃"?"no":"ok"}">${esc(r.reaction)}</span>`:""}<div class="meta">${esc(r.date)}${r.amount?"｜吃了"+esc(r.amount):""}</div>${r.ingredients?`<div>${esc(r.ingredients)}</div>`:""}${r.note?`<div class="meta">📝 ${esc(r.note)}</div>`:""}</div>`).join(""):"<p class='meta'>還沒有記錄，煮第一道就記下來吧。</p>";
+}
+$("save").onclick=async()=>{
+  const dish=$("dish").value.trim(); if(!dish){alert("先填菜名");return;}
+  const rec={id:Date.now().toString(),date:$("date").value,dish,ingredients:$("ingredients").value.trim(),reaction,amount,note:$("note").value.trim()};
+  records.push(rec);render();$("dish").value="";$("ingredients").value="";$("note").value="";
+  // 清掉上一筆的反應/份量選擇，避免下一筆誤帶
+  reaction="";amount="";document.querySelectorAll("#reaction .chip,#amount .chip").forEach(c=>c.classList.remove("on"));
+  if(API_URL){$("status").textContent="同步中…";try{await fetch(API_URL,{method:"POST",body:JSON.stringify({action:"add",rec})});$("status").textContent="已同步，另一支手機打開就看得到";}
+  catch(e){$("status").textContent="同步失敗，先存在本機";localStorage.setItem("lemonFood",JSON.stringify(records));}}
+  else{localStorage.setItem("lemonFood",JSON.stringify(records));$("status").textContent="已存在這支手機（設定雲端後可同步）";}
+};
+async function del(id){if(!confirm("刪除這筆記錄？"))return;records=records.filter(r=>r.id!==id);render();localStorage.setItem("lemonFood",JSON.stringify(records));
+  if(API_URL){try{await fetch(API_URL,{method:"POST",body:JSON.stringify({action:"delete",id})});}catch(e){}}}
+load();
+</script>
+</body>
+</html>
