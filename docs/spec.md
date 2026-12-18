@@ -341,22 +341,25 @@ $$;
 
 ```
 /
-├─ legacy/                 舊版 index.html、Code.gs（搬遷完成前保留）
-├─ docs/spec.md
+├─ index.html、Code.gs      舊版（GitHub Pages 仍在使用，P2 搬完資料後移到 legacy/）
+├─ docs/spec.md、docs/setup.md
 ├─ supabase/
+│  ├─ config.jsonc         本機 Supabase 設定
 │  ├─ migrations/          schema、RLS、函式
-│  └─ seed.sql             開發用的假資料：預設食材字典、兩道範例食譜
-├─ src/
-│  ├─ main.ts、App.vue、router.ts
-│  ├─ lib/supabase.ts      client
-│  ├─ types/database.ts    自動產生
-│  ├─ domain/              純邏輯，例如 shopping.ts（採買清單合併）、age.ts（月齡）、allergy.ts
-│  ├─ stores/              Pinia：auth、household、currentBaby
-│  ├─ pages/
-│  ├─ components/
-│  └─ i18n/zh-TW.ts        畫面文字與代碼對照（love → 愛吃）
-├─ tests/                  Vitest
-└─ e2e/                    Playwright
+│  ├─ tests/               pgTAP 的 RLS 測試（npm run db:test）
+│  └─ seed.sql             開發用的假資料：預設食材字典、兩道範例食譜（P3）
+├─ web/                    前端（vite.config.ts 的 root）
+│  ├─ index.html、public/  PWA 圖示
+│  └─ src/
+│     ├─ main.ts、App.vue、router.ts
+│     ├─ lib/supabase.ts   client 與錯誤訊息轉換
+│     ├─ types/database.ts 自動產生（npm run db:types）
+│     ├─ domain/           純邏輯與單元測試：age.ts、之後的 shopping.ts、allergy.ts
+│     ├─ stores/           Pinia：auth、household（含目前選的寶寶）
+│     ├─ pages/、components/
+│     └─ i18n/zh-TW.ts     畫面文字與代碼對照（love → 愛吃）
+├─ e2e/                    Playwright（本機用開發測試帳號登入）
+└─ .github/workflows/ci.yml
 ```
 
 ---
@@ -395,7 +398,7 @@ $$;
 
 ## 11. 已決定事項
 
-1. **App 名稱與網域**：開發期間先叫「檸檬煮食」，用 Cloudflare 免費的 `*.pages.dev` 網址。P6 上線準備時再決定正式名稱和要不要買網域。名稱集中放在 `src/i18n/zh-TW.ts` 和 PWA manifest，之後改名只要改這兩處。
+1. **App 名稱與網域**：開發期間先叫「檸檬煮食」。**不買網域**，正式站也用 Cloudflare 免費的 `*.pages.dev` 網址。P6 上線準備時再決定正式名稱。名稱集中放在 `src/i18n/zh-TW.ts` 和 PWA manifest，之後改名只要改這兩處。
 2. **食材字典**：`seed.sql` 內建約 100 種常見的副食品食材，包含分類與過敏原標記。使用者新增的食材 v1 不審核，直接可用；重複的之後由管理員合併（把 `recipe_ingredients` 改指到同一筆再刪除）。
 3. **單位換算**：v1 只合併**完全相同**的單位。換算（g 和 kg、ml 和杯）等實際使用後確認有需要再做；`domain/shopping.ts` 預留換算表的介面。
 4. **公開內容管理**：v1 由專案擁有者在 Supabase Dashboard 處理 `recipe_reports`，下架方式是把該食譜設為軟刪除。管理後台等 P6 之後，使用者變多再做。

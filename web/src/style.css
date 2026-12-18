@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+/* 沿用舊版的檸檬配色 */
+@theme {
+  --color-bg: #fff8e6;
+  --color-card: #fffdf7;
+  --color-ink: #3d3425;
+  --color-muted: #7a6f5c;
+  --color-lemon: #f5c542;
+  --color-lemon-ink: #4a3800;
+  --color-soft: #fdeec3;
+  --color-line: #eadfc6;
+  --color-good: #5a9e6f;
+  --color-bad: #c96f4a;
+  --font-sans: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-bg text-ink font-sans leading-relaxed;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* @utility 才能被其他 class @apply */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-base font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+@layer components {
+  .card { @apply bg-card border border-line rounded-2xl p-4 my-3.5; }
+  .field { @apply block text-sm text-muted mt-3 mb-1; }
+  .input { @apply w-full px-3 py-2.5 border border-line rounded-xl text-base bg-white text-ink outline-none focus:border-lemon focus:ring-2 focus:ring-lemon/40; }
+  .btn-primary { @apply btn bg-lemon text-lemon-ink; }
+  .btn-ghost { @apply btn bg-white text-ink border border-line font-normal; }
+  .btn-link { @apply text-sm text-[#a86e00] underline cursor-pointer; }
+  .error { @apply text-sm text-bad mt-2; }
+}

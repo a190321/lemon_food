@@ -1,0 +1,83 @@
+# 環境設定與部署
+
+照順序做一次就好，大約 30 分鐘。做完後 `main` 分支每次 push 都會自動部署。
+
+## 1. 本機開發
+
+需要：Node.js LTS、Docker Desktop（要先開著）。
+
+```bash
+npm install
+npm run db:start            # 啟動本機 Supabase（第一次會下載映像檔）
+npx supabase status -o env  # 取得 API_URL 與 ANON_KEY
+cp .env.example .env        # 填入 VITE_SUPABASE_URL、VITE_SUPABASE_ANON_KEY
+npm run dev                 # http://127.0.0.1:5173
+```
+
+本機的登入頁有「開發用測試帳號」，輸入任意 email 就能登入，不用設定 Google。
+
+| 指令 | 用途 |
+|---|---|
+| `npm run db:reset` | 清空本機資料庫，重新套用 migration |
+| `npm run db:test` | RLS 權限測試（pgTAP） |
+| `npm run db:types` | schema 改了之後重新產生 TypeScript 型別 |
+| `npm test` | 單元測試 |
+| `npx playwright test` | 端對端測試（使用電腦上的 Edge） |
+| `npm run lint` / `npm run typecheck` / `npm run build` | 檢查與建置 |
+
+**新增 migration**：`npx supabase migration new <名稱>`，寫好後 `npm run db:reset`、`npm run db:test`、`npm run db:types`。
+
+## 2. Supabase 正式專案
+
+1. 到 https://supabase.com 註冊，新增專案 `lemon-food`，區域選 **Northeast Asia (Tokyo)**。資料庫密碼請存進密碼管理器。
+2. 在本機連結專案並推送 schema：
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <專案 ref，在網址 /project/ 後面那段>
+   npx supabase db push
+   ```
+3. Dashboard →「Authentication → Sign In / Providers」：
+   - **Email：關閉**（正式環境只用 Google 登入）
+   - Google：等第 3 步拿到 Client ID 再回來開
+4. Dashboard →「Project Settings → API」：記下 **Project URL** 和 **anon / publishable key**，第 4 步要用。
+   **service_role key 絕對不要放進前端或 repo。**
+
+## 3. Google 登入（OAuth 用戶端）
+
+1. 到 https://console.cloud.google.com 新增專案 `lemon-food`。
+2.「API 和服務 → OAuth 同意畫面」：
+   - User Type 選「外部」，填 App 名稱「檸檬煮食」和支援 email。
+   - 發布狀態維持「測試中」的話，只有加入「測試使用者」的 Google 帳號能登入。自用階段先把你和家人的帳號加進去；要開放給其他人時再按「發布應用程式」。
+3.「憑證 → 建立憑證 → OAuth 用戶端 ID」：
+   - 類型：網頁應用程式
+   - 已授權的 JavaScript 來源：`https://<你的 pages 網址>.pages.dev`
+   - 已授權的重新導向 URI：`https://<專案 ref>.supabase.co/auth/v1/callback`
+4. 把 **Client ID** 和 **Client Secret** 填到 Supabase Dashboard 的 Google provider，然後啟用。
+5. Supabase Dashboard →「Authentication → URL Configuration」：
+   - Site URL：`https://<你的 pages 網址>.pages.dev`
+   - Redirect URLs：加上 `https://<你的 pages 網址>.pages.dev/**`
+
+## 4. Cloudflare Pages
+
+1. 到 https://dash.cloudflare.com 註冊 →「Workers & Pages → 建立 → Pages → 連接到 Git」，選 GitHub 的 `lemon_food` repo。
+2. 建置設定：
+   | 項目 | 值 |
+   |---|---|
+   | 生產分支 | `main` |
+   | 建置命令 | `npm run build` |
+   | 建置輸出目錄 | `dist` |
+3. 環境變數（生產和預覽都要設定）：
+   | 名稱 | 值 |
+   |---|---|
+   | `VITE_SUPABASE_URL` | 第 2 步的 Project URL |
+   | `VITE_SUPABASE_ANON_KEY` | 第 2 步的 anon / publishable key |
+   | `NODE_VERSION` | `24` 以上的 LTS 版本 |
+4. 部署完成後會得到 `https://<名稱>.pages.dev`，回到第 3 步把這個網址填進 Google 和 Supabase 的設定。
+
+> 每個 PR 都會有自己的預覽網址。預覽網址要能用 Google 登入的話，Supabase 的 Redirect URLs 要另外加上 `https://*.<名稱>.pages.dev/**`。
+
+## 5. 上線後檢查
+
+- 用你的 Google 帳號登入 → 建立家庭 → 新增寶寶。
+- 設定頁產生邀請連結，傳給家人，對方登入後要能加入。
+- 手機用 Safari 開啟 →「分享 → 加入主畫面」。之後部署新版時，App 裡會出現「有新版本了」的提示。
