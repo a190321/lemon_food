@@ -22,8 +22,8 @@ export default defineConfig({
         short_name: '寶貝吃什麼',
         description: '寶寶副食品的食譜、備餐與用餐記錄',
         lang: 'zh-Hant-TW',
-        theme_color: '#f5c542',
-        background_color: '#fff8e6',
+        theme_color: '#fdfbf6',
+        background_color: '#fdfbf6',
         display: 'standalone',
         start_url: '/',
         icons: [

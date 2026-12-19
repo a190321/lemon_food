@@ -127,7 +127,7 @@ async function remove() {
 
       <span class="field">封面照片</span>
       <div class="flex items-center gap-3">
-        <div class="size-20 shrink-0 overflow-hidden rounded-xl bg-soft">
+        <div class="size-20 shrink-0 overflow-hidden rounded-[3px] border-[1.5px] border-line bg-soft/60">
           <img v-if="img" :src="img" alt="封面照片" class="size-full object-cover">
         </div>
         <label class="btn-ghost cursor-pointer px-4 py-2 text-sm">
@@ -154,13 +154,13 @@ async function remove() {
       <span class="field">標籤</span>
       <div class="flex flex-wrap gap-1.5">
         <button
-          v-for="t in form.tags" :key="t" type="button" class="rounded-full bg-lemon px-3 py-1 text-sm font-bold"
+          v-for="t in form.tags" :key="t" type="button" class="marker px-1.5 py-1 text-sm font-bold"
           :aria-label="`移除標籤 ${t}`" @click="form.tags = form.tags.filter(x => x !== t)"
         >
           {{ t }} ✕
         </button>
         <button
-          v-for="t in tagSuggestions" :key="t" type="button" class="rounded-full border border-line bg-white px-3 py-1 text-sm"
+          v-for="t in tagSuggestions" :key="t" type="button" class="tag px-2 py-0.5 text-sm"
           @click="addTag(t)"
         >
           ＋{{ t }}

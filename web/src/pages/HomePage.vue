@@ -76,15 +76,14 @@ watch([() => baby.value?.id, filter], refresh, { immediate: true })
 <template>
   <AppHeader />
 
-  <section class="card">
-    <div class="mb-2 flex items-baseline gap-2">
-      <h2 class="text-xl font-bold">{{ baby?.nickname }}</h2>
-      <span v-if="baby?.birth_date" class="text-sm text-muted">{{ formatAge(baby.birth_date) }}</span>
-    </div>
-    <div class="grid grid-cols-3 gap-2 text-center">
-      <div class="rounded-xl bg-soft py-2.5"><b class="block text-2xl">{{ stats.total }}</b>總記錄</div>
-      <div class="rounded-xl bg-soft py-2.5"><b class="block text-2xl">{{ stats.love }}</b>愛吃</div>
-      <div class="rounded-xl bg-soft py-2.5"><b class="block text-2xl">{{ stats.week }}</b>最近 7 天</div>
+  <section class="mt-2">
+    <h2 class="text-lg font-bold">
+      {{ baby?.nickname }}<span v-if="baby?.birth_date" class="ml-2 font-sans text-sm font-normal text-muted">{{ formatAge(baby.birth_date) }}</span>
+    </h2>
+    <div class="mt-3 grid grid-cols-3">
+      <div><b class="num block text-3xl leading-none">{{ stats.total }}</b><span class="text-xs text-muted">總記錄</span></div>
+      <div><b class="num block text-3xl leading-none text-good">{{ stats.love }}</b><span class="text-xs text-muted">愛吃</span></div>
+      <div><b class="num block text-3xl leading-none">{{ stats.week }}</b><span class="text-xs text-muted">最近 7 天</span></div>
     </div>
   </section>
 
@@ -99,7 +98,7 @@ watch([() => baby.value?.id, filter], refresh, { immediate: true })
 
   <section class="card">
     <h2 class="text-lg font-bold">歷史記錄</h2>
-    <ChipGroup v-model="filter" label="依反應篩選" :options="REACTIONS" :labels="reactionLabel" :colors="reactionColor" allow-empty />
+    <ChipGroup v-model="filter" label="依反應篩選" :options="REACTIONS" :labels="reactionLabel" :colors="reactionColor" size="sm" allow-empty />
     <p v-if="error" class="error" role="alert">{{ error }} <button class="btn-link" @click="refresh">重試</button></p>
     <p v-else-if="loading && !logs.length" class="text-sm text-muted">讀取中…</p>
     <p v-else-if="!logs.length" class="text-sm text-muted">

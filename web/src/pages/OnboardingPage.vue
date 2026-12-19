@@ -40,10 +40,10 @@ async function addBaby(v: BabyInput) {
     <p class="text-muted">{{ step === 'household' ? '第 1 步：建立家庭，或加入家人的家庭' : '第 2 步：新增寶寶' }}</p>
 
     <section v-if="step === 'household'" class="card">
-      <div class="mb-2 grid grid-cols-2 gap-1 rounded-full bg-soft p-1" role="tablist">
+      <div class="tabs mb-2" role="tablist">
         <button
           v-for="m in (['create', 'join'] as const)" :key="m" role="tab" :aria-selected="mode === m"
-          :class="['rounded-full py-2', mode === m ? 'bg-card font-bold shadow-sm' : 'text-muted']"
+          class="tab flex-1"
           @click="mode = m; error = ''"
         >
           {{ m === 'create' ? '建立新家庭' : '我有邀請碼' }}

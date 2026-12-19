@@ -43,10 +43,10 @@ const list = computed(() => rs.recipes.filter(r =>
     <RouterLink to="/recipes/new" class="btn-primary px-4 py-2 text-sm">＋ 新增食譜</RouterLink>
   </div>
 
-  <div class="mt-3 grid grid-cols-2 rounded-xl bg-soft p-1" role="tablist" aria-label="食譜分頁">
+  <div class="tabs mt-3" role="tablist" aria-label="食譜分頁">
     <button
       v-for="[k, label] in ([['all', '所有食譜'], ['plan', '預計要煮']] as const)" :key="k" type="button" role="tab"
-      :aria-selected="tab === k" :class="['rounded-lg py-2 font-bold', tab === k ? 'bg-white shadow-sm' : 'text-muted']"
+      :aria-selected="tab === k" class="tab"
       @click="setTab(k)"
     >
       {{ label }}<template v-if="k === 'plan' && plan.items.length">（{{ plan.items.length }}）</template>
@@ -63,14 +63,14 @@ const list = computed(() => rs.recipes.filter(r =>
     <div v-if="allTags.length" class="mt-2 flex flex-wrap gap-1.5" role="radiogroup" aria-label="標籤">
       <button
         v-for="t in allTags" :key="t" type="button" role="radio" :aria-checked="tag === t"
-        :class="['rounded-full border px-3 py-1 text-sm', tag === t ? 'border-lemon bg-lemon font-bold' : 'border-line bg-white']"
+        :class="['px-1.5 py-0.5 text-sm', tag === t ? 'marker font-bold' : 'text-muted']"
         @click="tag = tag === t ? null : t"
       >
         {{ t }}
       </button>
     </div>
     <label v-if="canFilterAge" class="mt-2 flex items-center gap-2 text-sm">
-      <input v-model="onlySuitable" type="checkbox" class="size-4 accent-[#d99a16]">
+      <input v-model="onlySuitable" type="checkbox" class="check">
       只顯示適合{{ hh.currentBaby?.nickname }}月齡的
     </label>
 

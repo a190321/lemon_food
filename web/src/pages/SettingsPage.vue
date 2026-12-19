@@ -120,7 +120,7 @@ async function signOut() {
     <ul>
       <li v-for="m in hh.members" :key="m.user_id" class="flex items-center gap-2 py-1.5">
         <span class="flex-1">{{ m.display_name || '（未命名）' }}<span v-if="m.user_id === auth.user?.id" class="text-muted">（你）</span></span>
-        <span class="rounded-full bg-soft px-2.5 text-xs">{{ roleLabel[m.role] }}</span>
+        <span class="tag text-xs">{{ roleLabel[m.role] }}</span>
         <template v-if="m.role !== 'owner' && (hh.isOwner || m.user_id === auth.user?.id)">
           <button v-if="confirmRemove !== m.user_id" class="btn-link" @click="confirmRemove = m.user_id">
             {{ m.user_id === auth.user?.id ? '退出' : '移除' }}
@@ -135,7 +135,7 @@ async function signOut() {
     </ul>
 
     <h3 class="field">邀請家人</h3>
-    <div v-if="inviteLink" class="rounded-xl bg-soft p-3">
+    <div v-if="inviteLink" class="panel">
       <p class="break-all font-mono text-sm">{{ inviteLink }}</p>
       <button class="btn-primary mt-2 px-4 py-2 text-sm" @click="copyInvite">{{ copied ? '已複製 ✓' : '複製連結' }}</button>
       <p class="mt-2 text-xs text-muted">把連結傳給家人，對方用 Google 登入後就會加入。連結 7 天內有效，只能使用一次。</p>

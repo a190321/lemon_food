@@ -38,7 +38,7 @@ async function remove(ingredientId: string) {
     <div class="mt-2 flex flex-wrap gap-1.5">
       <button
         v-for="a in list" :key="a.ingredient_id" type="button"
-        :class="['rounded-full px-3 py-1', a.reason === 'allergy' ? 'bg-bad font-bold text-white' : 'bg-[#f3d58a]']"
+        :class="['rounded-[3px] border-[1.5px] px-2.5 py-0.5', a.reason === 'allergy' ? 'border-bad font-bold text-bad' : 'border-ok']"
         :aria-label="`移除 ${a.name}`" @click="remove(a.ingredient_id)"
       >
         {{ a.reason === 'allergy' ? '過敏' : '避開' }}：{{ a.name }} ✕

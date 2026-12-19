@@ -1,31 +1,48 @@
 <script setup lang="ts" generic="T extends string">
-// 單選按鈕群組；allowEmpty 時再點一次已選的會取消選擇。
-// colors：每個選項的代表色（未選時顯示小圓點，選取時整顆填色），用顏色＋文字區分，不靠表情符號
+// 單選群組；allowEmpty 時再點一次已選的會取消選擇。
+// 一般選項：選到的用螢光筆畫一槓。
+// 有 colors 時（反應）改成印章：每個選項一個顏色的圓章，選到的顏色變深、微微傾斜。
 const props = defineProps<{
   options: readonly T[]; labels: Record<T, string>; label: string; allowEmpty?: boolean
   colors?: Partial<Record<T, string>>
+  /** 印章大小：sm 用在篩選列 */
+  size?: 'sm'
 }>()
 const model = defineModel<T | null>({ required: true })
 
 function pick(v: T) {
   model.value = props.allowEmpty && model.value === v ? null : v
 }
-const selectedStyle = (o: T) => {
+const stampStyle = (o: T) => {
   const c = props.colors?.[o]
-  return model.value === o && c ? { backgroundColor: c, borderColor: c, color: '#fff' } : undefined
+  const on = model.value === o
+  return {
+    color: c, borderColor: c,
+    opacity: on ? 1 : 0.4,
+    transform: on ? 'rotate(-8deg)' : undefined,
+    boxShadow: on ? `inset 0 0 0 3px var(--color-bg), inset 0 0 0 4.5px ${c}` : undefined,
+  }
 }
 </script>
 
 <template>
-  <div class="my-1.5 flex flex-wrap gap-2" role="radiogroup" :aria-label="label">
+  <div v-if="colors" :class="['my-1.5 flex', size === 'sm' ? 'gap-2' : 'gap-3']" role="radiogroup" :aria-label="label">
     <button
       v-for="o in options" :key="o" type="button" role="radio" :aria-checked="model === o"
-      :class="['inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[15px]',
-               model === o ? 'border-lemon bg-lemon font-bold' : 'border-line bg-white']"
-      :style="selectedStyle(o)"
+      :class="['flex shrink-0 items-center justify-center rounded-full border-2 font-hand font-bold transition',
+               size === 'sm' ? 'size-11 text-[13px]' : 'size-14 text-[15px]']"
+      :style="stampStyle(o)"
       @click="pick(o)"
     >
-      <span v-if="colors?.[o] && model !== o" class="size-2.5 rounded-full" :style="{ backgroundColor: colors[o] }" aria-hidden="true"></span>
+      {{ labels[o] }}
+    </button>
+  </div>
+  <div v-else class="my-1 flex flex-wrap gap-x-3 gap-y-1" role="radiogroup" :aria-label="label">
+    <button
+      v-for="o in options" :key="o" type="button" role="radio" :aria-checked="model === o"
+      :class="['px-1.5 py-1 text-[15px]', model === o ? 'marker font-bold' : 'text-ink/80']"
+      @click="pick(o)"
+    >
       {{ labels[o] }}
     </button>
   </div>

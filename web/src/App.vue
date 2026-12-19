@@ -21,7 +21,12 @@ async function signOut() {
 </script>
 
 <template>
-  <main :class="['mx-auto max-w-[680px] px-4', route.meta.nav ? 'pb-28' : 'pb-12']">
+  <main :class="['relative mx-auto min-h-screen max-w-[680px] px-5', route.meta.nav ? 'pb-28' : 'pb-12']">
+    <!-- 手帳左側的裝訂線 -->
+    <div
+      class="pointer-events-none fixed inset-y-0 z-30 border-l-[1.5px] border-margin"
+      style="left: max(8px, calc(50% - 332px))" aria-hidden="true"
+    ></div>
     <div v-if="hh.loadError" class="pt-16" role="alert">
       <h1 class="text-2xl font-bold">載入資料時出了問題</h1>
       <div class="card">

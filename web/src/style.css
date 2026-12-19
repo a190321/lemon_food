@@ -1,40 +1,79 @@
 @import "tailwindcss";
 
-/* 沿用舊版的檸檬配色 */
+/* 手帳風：淺米白點格紙、墨色字、螢光筆黃標重點；標題用手寫楷書，數字用打字機字體 */
 @theme {
-  --color-bg: #fff8e6;
-  --color-card: #fffdf7;
-  --color-ink: #3d3425;
-  --color-muted: #7a6f5c;
-  --color-lemon: #f5c542;
-  --color-lemon-ink: #4a3800;
-  --color-soft: #fdeec3;
-  --color-line: #eadfc6;
-  --color-good: #5a9e6f;
-  --color-bad: #c96f4a;
-  --font-sans: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --color-bg: #fdfbf6;        /* 紙 */
+  --color-card: #fdfbf6;
+  --color-ink: #2f2a24;       /* 墨 */
+  --color-muted: #8a8174;
+  --color-lemon: #f3d76b;     /* 螢光筆 */
+  --color-lemon-ink: #2f2a24;
+  --color-soft: #f7efd6;      /* 淡淡的螢光筆底 */
+  --color-line: #e3dacb;      /* 格線、分隔線 */
+  --color-grid: #ece6da;
+  --color-margin: #f0cbbd;    /* 左側裝訂線 */
+  --color-good: #4f8a5b;
+  --color-ok: #c48a2c;
+  --color-bad: #b8543a;
+  --font-sans: "Noto Sans TC", -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-hand: "LXGW WenKai TC", "Noto Sans TC", serif;
+  --font-mono: "Courier Prime", ui-monospace, monospace;
 }
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
   body {
     @apply bg-bg text-ink font-sans leading-relaxed;
+    background-image: radial-gradient(var(--color-grid) 1.1px, transparent 1.2px);
+    background-size: 18px 18px;
+    background-position: 9px 9px;
     padding-top: env(safe-area-inset-top);
     padding-bottom: env(safe-area-inset-bottom);
   }
+  /* 標題用手寫字 */
+  h1, h2, h3 { font-family: var(--font-hand); }
 }
 
 /* @utility 才能被其他 class @apply */
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-base font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply inline-flex items-center justify-center gap-2 rounded-[3px] px-5 py-2.5 text-base font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+}
+/* 螢光筆畫線：文字下半段塗黃 */
+@utility marker {
+  background-image: linear-gradient(transparent 52%, var(--color-lemon) 52%, var(--color-lemon) 92%, transparent 92%);
 }
 
 @layer components {
-  .card { @apply bg-card border border-line rounded-2xl p-4 my-3.5; }
+  /* 區塊：不用卡片，用虛線分段，像一頁筆記 */
+  .card { @apply my-6 border-t-[1.5px] border-dashed border-line pt-4; }
+  .card > h2:first-child, .card > div:first-child > h2:first-child { @apply text-xl; }
   .field { @apply block text-sm text-muted mt-3 mb-1; }
-  .input { @apply w-full px-3 py-2.5 border border-line rounded-xl text-base bg-white text-ink outline-none focus:border-lemon focus:ring-2 focus:ring-lemon/40; }
-  .btn-primary { @apply btn bg-lemon text-lemon-ink; }
-  .btn-ghost { @apply btn bg-white text-ink border border-line font-normal; }
-  .btn-link { @apply text-sm text-[#a86e00] underline cursor-pointer; }
+  /* 欄位：手帳上的底線 */
+  .input {
+    @apply w-full rounded-none border-0 border-b-[1.5px] border-ink bg-transparent px-1 py-1.5 text-base text-ink outline-none;
+    @apply focus:border-[#c49a1c] focus:bg-soft/60;
+  }
+  textarea.input { @apply rounded-[3px] border-[1.5px] border-line px-2; }
+  .btn-primary { @apply btn bg-ink text-bg shadow-[3px_3px_0_var(--color-lemon)]; }
+  .btn-ghost { @apply btn border-[1.5px] border-ink bg-transparent text-ink font-normal; }
+  .btn-link { @apply text-sm text-ink underline decoration-dotted underline-offset-4 cursor-pointer; }
   .error { @apply text-sm text-bad mt-2; }
+  .num { font-family: var(--font-mono); }
+  /* 小標籤：細框、方角，像貼在手帳上的標籤貼 */
+  .tag { @apply inline-block rounded-[3px] border border-line px-1.5 text-muted; }
+  /* 提示框：過敏紅、避開黃 */
+  .note-bad { @apply rounded-[3px] border-l-4 border-bad bg-bad/10 px-3 py-2 text-bad; }
+  .note-warn { @apply rounded-[3px] border-l-4 border-ok bg-ok/10 px-3 py-2; }
+  /* 內嵌的小面板（例如加入預計要煮） */
+  .panel { @apply rounded-[3px] border-[1.5px] border-dashed border-line bg-soft/50 p-3; }
+  /* 活頁夾索引標籤 */
+  .tabs { @apply flex gap-1 border-b-[1.5px] border-ink; }
+  .tab { @apply -mb-[1.5px] rounded-t-md border-[1.5px] border-b-0 border-line bg-[#f4efe5] px-4 pt-2 pb-1.5 font-hand text-base text-muted; }
+  .tab[aria-selected="true"] { @apply border-ink bg-bg font-bold text-ink; }
+  /* 手繪感的勾選框 */
+  .check {
+    @apply relative inline-grid size-[18px] shrink-0 cursor-pointer appearance-none place-content-center border-[1.8px] border-ink bg-transparent;
+    border-radius: 2px 3px 2px 4px;
+  }
+  .check:checked::after { content: '✓'; @apply absolute -top-2.5 left-0 text-[22px] font-bold text-good; }
 }

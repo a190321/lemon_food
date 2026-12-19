@@ -88,24 +88,24 @@ function logThis() {
   <p v-else-if="!recipe && !error" class="mt-4">找不到這道食譜。</p>
 
   <template v-else-if="recipe">
-    <img v-if="img" :src="img" alt="" class="mt-2 aspect-[4/3] w-full rounded-2xl object-cover">
+    <img v-if="img" :src="img" alt="" class="mt-2 aspect-[4/3] w-full rotate-[-0.6deg] rounded-[3px] border-[6px] border-white object-cover shadow-md">
     <div class="mt-2 flex items-start gap-2">
       <h1 class="flex-1 text-2xl font-bold">{{ recipe.title }}</h1>
       <RouterLink v-if="isOwn" :to="`/recipes/${recipe.id}/edit`" class="btn-ghost shrink-0 px-4 py-1.5 text-sm">編輯</RouterLink>
       <button v-if="!recipe.deleted_at" class="btn-primary shrink-0 px-4 py-1.5 text-sm" @click="logThis">記錄</button>
     </div>
-    <p v-if="recipe.deleted_at" class="mt-1 rounded-xl bg-line px-3 py-1.5 text-sm">這道食譜已經刪除，只保留給舊記錄查看。</p>
+    <p v-if="recipe.deleted_at" class="note-warn mt-1 text-sm">這道食譜已經刪除，只保留給舊記錄查看。</p>
     <div class="mt-1 flex flex-wrap gap-1 text-xs">
-      <span v-if="recipe.min_age_months != null" :class="['rounded-full px-2', age === 'too-young' ? 'bg-line' : 'bg-soft']">
+      <span v-if="recipe.min_age_months != null" :class="['tag', age === 'too-young' ? 'border-bad text-bad' : 'text-ink']">
         {{ recipe.min_age_months }} 個月以上{{ age === 'too-young' ? `（${baby?.nickname}月齡未到）` : '' }}
       </span>
-      <span v-for="t in recipe.tags" :key="t" class="rounded-full border border-line px-2 text-muted">{{ t }}</span>
+      <span v-for="t in recipe.tags" :key="t" class="tag">{{ t }}</span>
     </div>
 
-    <div v-if="avoid.allergy.length" class="mt-3 rounded-xl bg-bad px-3 py-2 text-white" role="alert">
+    <div v-if="avoid.allergy.length" class="note-bad mt-3" role="alert">
       ⚠ 含有{{ baby?.nickname }}過敏的食材：<b>{{ avoid.allergy.join('、') }}</b>
     </div>
-    <div v-if="avoid.avoid.length" class="mt-2 rounded-xl bg-[#f3d58a] px-3 py-2">
+    <div v-if="avoid.avoid.length" class="note-warn mt-2">
       含有{{ baby?.nickname }}要避開的食材：{{ avoid.avoid.join('、') }}
     </div>
 
@@ -116,7 +116,7 @@ function logThis() {
         已在清單：{{ inPlan.map(planLabel).join('；') }}
         <RouterLink to="/recipes?tab=plan" class="btn-link">看清單</RouterLink>
       </p>
-      <form v-if="adding" class="mt-2 rounded-xl bg-soft p-3" @submit.prevent="addToPlan">
+      <form v-if="adding" class="panel mt-2" @submit.prevent="addToPlan">
         <label class="field mt-0" for="plan-date">哪天煮（可不填）</label>
         <input id="plan-date" v-model="planDate" class="input" type="date">
         <span class="field">餐別（可不選）</span>

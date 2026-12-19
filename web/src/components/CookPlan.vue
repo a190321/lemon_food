@@ -70,7 +70,7 @@ const remaining = computed(() => lines.value.filter(l => !plan.checked.has(l.key
     <p v-else-if="!plan.items.length" class="mt-2 text-muted">清單是空的。到食譜裡按「加入預計要煮」。</p>
 
     <div v-for="g in groups" :key="g.label" class="mt-3">
-      <h3 :class="['text-sm font-bold', g.label.endsWith('已過') ? 'text-bad' : 'text-muted']">{{ g.label }}</h3>
+      <h3 :class="['text-base font-bold', g.label.endsWith('已過') ? 'text-bad' : 'text-ink']">{{ g.label }}</h3>
       <ul>
         <li v-for="it in g.items" :key="it.id" class="border-b border-dashed border-line py-2 last:border-0" :aria-label="it.title">
           <div class="flex items-center gap-2">
@@ -81,16 +81,16 @@ const remaining = computed(() => lines.value.filter(l => !plan.checked.has(l.key
                 <template v-if="it.deleted">・食譜已刪除</template>
               </span>
             </div>
-            <button class="btn-primary shrink-0 px-3 py-1.5 text-sm" @click="cooked(it)">煮好了</button>
+            <button class="btn-ghost shrink-0 px-3 py-1 text-sm font-bold shadow-[2px_2px_0_var(--color-lemon)]" @click="cooked(it)">煮好了</button>
             <button
-              class="btn-ghost shrink-0 px-3 py-1.5 text-sm" :aria-expanded="editing === it.id"
+              class="btn-ghost shrink-0 border-line px-3 py-1 text-sm" :aria-expanded="editing === it.id"
               @click="editing = editing === it.id ? null : it.id"
             >
               調整
             </button>
           </div>
 
-          <div v-if="editing === it.id" class="mt-2 rounded-xl bg-soft p-3">
+          <div v-if="editing === it.id" class="panel mt-2">
             <label class="field mt-0" :for="`plan-date-${it.id}`">日期（可不填）</label>
             <div class="flex gap-2">
               <input
@@ -131,7 +131,7 @@ const remaining = computed(() => lines.value.filter(l => !plan.checked.has(l.key
     <h2 id="shop-h" class="text-lg font-bold">採買清單</h2>
     <div class="mt-1 flex flex-wrap items-center gap-2 text-sm">
       <label class="flex items-center gap-1.5">
-        <input v-model="limit" type="checkbox" class="size-4 accent-[#d99a16]">
+        <input v-model="limit" type="checkbox" class="check">
         只算到
       </label>
       <input v-model="until" type="date" class="input w-auto py-1" :disabled="!limit" aria-label="採買算到哪一天">
@@ -140,19 +140,19 @@ const remaining = computed(() => lines.value.filter(l => !plan.checked.has(l.key
 
     <p v-if="!lines.length" class="mt-3 text-muted">沒有要買的食材。</p>
     <template v-else>
-      <p class="mt-2 text-sm" aria-live="polite">還要買 <b>{{ remaining }}</b> 項，共 {{ lines.length }} 項</p>
+      <p class="mt-2 text-sm" aria-live="polite"><span class="marker px-0.5">還要買 <b>{{ remaining }}</b> 項</span>，共 {{ lines.length }} 項</p>
       <ul class="mt-1">
         <li v-for="l in lines" :key="l.key" class="border-b border-dashed border-line last:border-0" :aria-label="`${l.name} ${l.unit}`.trim()">
           <label class="flex cursor-pointer items-start gap-3 py-2">
             <input
-              type="checkbox" class="mt-1 size-5 shrink-0 accent-[#5a9e6f]" :checked="plan.checked.has(l.key)"
+              type="checkbox" class="check mt-1" :checked="plan.checked.has(l.key)"
               @change="run(() => plan.toggle(l.ingredient_id, l.unit))"
             >
-            <span :class="['flex-1', plan.checked.has(l.key) ? 'text-muted line-through' : '']">
+            <span :class="['flex-1', plan.checked.has(l.key) ? 'text-muted line-through decoration-bad decoration-[1.5px]' : '']">
               {{ l.name }}
               <span class="block text-xs text-muted no-underline">{{ l.dishes.join('、') }}</span>
             </span>
-            <span :class="['shrink-0 tabular-nums', plan.checked.has(l.key) ? 'text-muted line-through' : '']">
+            <span :class="['num shrink-0', plan.checked.has(l.key) ? 'text-muted line-through decoration-bad decoration-[1.5px]' : '']">
               {{ formatQuantity(l.quantity, l.unit) }} {{ l.unit }}
             </span>
           </label>

@@ -17,19 +17,19 @@ const img = computed(() => coverUrl(props.recipe.cover_path))
 
 <template>
   <RouterLink :to="`/recipes/${recipe.id}`" class="flex gap-3 border-b border-dashed border-line py-3 last:border-0">
-    <div class="size-16 shrink-0 overflow-hidden rounded-xl bg-soft">
+    <div class="size-16 shrink-0 overflow-hidden rounded-[3px] border-[1.5px] border-line bg-soft/60">
       <img v-if="img" :src="img" alt="" class="size-full object-cover" loading="lazy">
-      <div v-else class="flex size-full items-center justify-center text-2xl" aria-hidden="true">🥣</div>
+      <div v-else class="flex size-full items-center justify-center font-hand text-2xl text-muted" aria-hidden="true">{{ recipe.title.slice(0, 1) }}</div>
     </div>
     <div class="min-w-0 flex-1">
-      <b class="block truncate text-[17px]">{{ recipe.title }}</b>
+      <b class="block truncate text-[17px] font-medium">{{ recipe.title }}</b>
       <div class="mt-0.5 flex flex-wrap gap-1 text-xs">
-        <span v-if="avoid.allergy.length" class="rounded-full bg-bad px-2 font-bold text-white">⚠ 含過敏食材：{{ avoid.allergy.join('、') }}</span>
-        <span v-if="avoid.avoid.length" class="rounded-full bg-[#f3d58a] px-2">含避開食材：{{ avoid.avoid.join('、') }}</span>
-        <span v-if="recipe.min_age_months != null" :class="['rounded-full px-2', age === 'too-young' ? 'bg-line text-muted' : 'bg-soft']">
+        <span v-if="avoid.allergy.length" class="tag border-bad font-bold text-bad">⚠ 含過敏食材：{{ avoid.allergy.join('、') }}</span>
+        <span v-if="avoid.avoid.length" class="tag border-ok text-ink">含避開食材：{{ avoid.avoid.join('、') }}</span>
+        <span v-if="recipe.min_age_months != null" :class="['tag', age === 'too-young' ? 'line-through' : 'text-ink']">
           {{ recipe.min_age_months }} 個月以上{{ age === 'too-young' ? '（月齡未到）' : '' }}
         </span>
-        <span v-for="t in recipe.tags" :key="t" class="rounded-full border border-line px-2 text-muted">{{ t }}</span>
+        <span v-for="t in recipe.tags" :key="t" class="tag">{{ t }}</span>
       </div>
     </div>
   </RouterLink>
