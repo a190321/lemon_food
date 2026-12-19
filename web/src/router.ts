@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from './stores/auth'
 import { useHouseholdStore } from './stores/household'
+import { errorMessage } from './lib/supabase'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -27,7 +28,13 @@ router.beforeEach(async (to) => {
   if (to.name === 'login') return (to.query.next as string) || '/'
 
   const hh = useHouseholdStore()
-  await hh.ensureLoaded()
+  try {
+    await hh.ensureLoaded()
+  } catch (e) {
+    console.error(e)
+    hh.loadError = errorMessage(e)  // App.vue 會改顯示錯誤畫面，不要留白
+    return true
+  }
   const ready = !!hh.household && hh.activeBabies.length > 0
   if (!ready && !to.meta.setup) return { name: 'onboarding' }
   if (ready && to.name === 'onboarding') return '/'

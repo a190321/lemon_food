@@ -19,6 +19,7 @@ export const useHouseholdStore = defineStore('household', () => {
   const members = ref<Member[]>([])
   const babies = ref<Baby[]>([])        // 含已封存
   const loaded = ref(false)
+  const loadError = ref('')            // 載入失敗時由 App.vue 顯示錯誤畫面
   const selectedBabyId = ref<string | null>(storage.get(CURRENT_BABY_KEY))
 
   const activeBabies = computed(() => babies.value.filter(b => !b.archived_at))
@@ -126,7 +127,7 @@ export const useHouseholdStore = defineStore('household', () => {
   }
 
   return {
-    household, members, babies, loaded, activeBabies, needsBabyPicker, currentBaby, isOwner,
+    household, members, babies, loaded, loadError, activeBabies, needsBabyPicker, currentBaby, isOwner,
     selectBaby, reset, load, ensureLoaded, createHousehold, joinHousehold, renameHousehold,
     createInvite, removeMember, addBaby, updateBaby,
   }

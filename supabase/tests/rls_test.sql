@@ -111,7 +111,7 @@ select pg_temp.logout();
 
 -- ---------- 未登入 ----------
 set local role anon;
-select is((select count(*) from babies)::int, 0, '未登入讀不到任何寶寶');
+select throws_ok($$ select count(*) from babies $$, '42501', null, '未登入的 anon 沒有任何資料表權限');
 reset role;
 
 select * from finish();
