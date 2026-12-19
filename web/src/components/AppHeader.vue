@@ -8,7 +8,7 @@ const hh = useHouseholdStore()
 
 <template>
   <header class="sticky top-0 z-10 -mx-4 mb-1 flex items-center gap-3 bg-bg/95 px-4 py-3 backdrop-blur" style="top: env(safe-area-inset-top)">
-    <RouterLink to="/" class="text-xl font-bold">🍋 {{ t.appName }}</RouterLink>
+    <RouterLink to="/" class="text-xl font-bold">{{ t.appName }}</RouterLink>
     <!-- 只有一個寶寶時不顯示選擇器 -->
     <select
       v-if="hh.needsBabyPicker"

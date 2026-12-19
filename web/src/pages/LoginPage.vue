@@ -29,7 +29,7 @@ async function devLogin() {
 
 <template>
   <div class="flex min-h-[80vh] flex-col justify-center">
-    <h1 class="text-3xl font-bold">🍋 {{ t.appName }}</h1>
+    <h1 class="text-3xl font-bold">{{ t.appName }}</h1>
     <p class="mt-1 text-muted">{{ t.tagline }}</p>
     <div class="card mt-8">
       <button class="btn-ghost w-full" :disabled="busy" @click="google">

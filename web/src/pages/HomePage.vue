@@ -1,22 +1,95 @@
 <script setup lang="ts">
+import { computed, ref, watch } from 'vue'
 import AppHeader from '@/components/AppHeader.vue'
+import ChipGroup from '@/components/ChipGroup.vue'
+import LogForm, { type LogFormValue } from '@/components/LogForm.vue'
+import LogItem from '@/components/LogItem.vue'
 import { useHouseholdStore } from '@/stores/household'
+import { errorMessage } from '@/lib/supabase'
+import { PAGE_SIZE, createLog, listLogs, logStats, recentDishNames } from '@/lib/logs'
+import { REACTIONS, topDishes, type MealLog, type Reaction } from '@/domain/logs'
 import { formatAge } from '@/domain/age'
+import { reactionChipLabel } from '@/i18n/zh-TW'
 
 const hh = useHouseholdStore()
+const baby = computed(() => hh.currentBaby)
+
+const stats = ref({ total: 0, love: 0, week: 0 })
+const dishes = ref<string[]>([])
+const logs = ref<MealLog[]>([])
+const filter = ref<Reaction | null>(null)
+const hasMore = ref(false)
+const loading = ref(false)
+const error = ref('')
+const notice = ref('')
+
+async function refresh() {
+  if (!baby.value) return
+  loading.value = true; error.value = ''
+  try {
+    const id = baby.value.id
+    const [s, names, page] = await Promise.all([logStats(id), recentDishNames(id), listLogs(id, { reaction: filter.value })])
+    stats.value = s
+    dishes.value = topDishes(names)
+    logs.value = page
+    hasMore.value = page.length === PAGE_SIZE
+  } catch (e) {
+    error.value = errorMessage(e)
+  } finally {
+    loading.value = false
+  }
+}
+
+async function loadMore() {
+  if (!baby.value) return
+  try {
+    const page = await listLogs(baby.value.id, { reaction: filter.value, offset: logs.value.length })
+    logs.value.push(...page)
+    hasMore.value = page.length === PAGE_SIZE
+  } catch (e) { error.value = errorMessage(e) }
+}
+
+async function save(v: LogFormValue) {
+  await createLog(hh.household!.id, v)
+  const name = hh.activeBabies.find(b => b.id === v.baby_id)?.nickname ?? ''
+  notice.value = `已記錄「${v.dish_name}」` + (hh.needsBabyPicker ? `（${name}）` : '')
+  setTimeout(() => (notice.value = ''), 3000)
+  await refresh()
+}
+
+watch([() => baby.value?.id, filter], refresh, { immediate: true })
 </script>
 
 <template>
   <AppHeader />
+
   <section class="card">
-    <p class="text-sm text-muted">{{ hh.household?.name }}</p>
-    <h2 class="text-xl font-bold">
-      {{ hh.currentBaby?.nickname }}
-      <span v-if="hh.currentBaby?.birth_date" class="text-base font-normal text-muted">・{{ formatAge(hh.currentBaby.birth_date) }}</span>
-    </h2>
+    <div class="mb-2 flex items-baseline gap-2">
+      <h2 class="text-xl font-bold">{{ baby?.nickname }}</h2>
+      <span v-if="baby?.birth_date" class="text-sm text-muted">{{ formatAge(baby.birth_date) }}</span>
+    </div>
+    <div class="grid grid-cols-3 gap-2 text-center">
+      <div class="rounded-xl bg-soft py-2.5"><b class="block text-2xl">{{ stats.total }}</b>總記錄</div>
+      <div class="rounded-xl bg-soft py-2.5"><b class="block text-2xl">{{ stats.love }}</b>愛吃</div>
+      <div class="rounded-xl bg-soft py-2.5"><b class="block text-2xl">{{ stats.week }}</b>最近 7 天</div>
+    </div>
   </section>
-  <section class="card text-muted">
-    <p>用餐記錄、食譜和備餐計畫會在接下來的版本陸續加入。</p>
-    <p class="mt-2">現在可以先到 <RouterLink to="/settings" class="btn-link">設定</RouterLink> 邀請家人加入、管理寶寶資料。</p>
+
+  <section class="card">
+    <h2 class="text-lg font-bold">新增記錄</h2>
+    <LogForm :key="baby?.id" submit-label="儲存記錄" reset-on-submit :recent-dishes="dishes" :on-submit="save" />
+    <p v-if="notice" class="mt-2 text-center text-sm text-good" role="status">{{ notice }}</p>
+  </section>
+
+  <section class="card">
+    <h2 class="text-lg font-bold">歷史記錄</h2>
+    <ChipGroup v-model="filter" label="依反應篩選" :options="REACTIONS" :labels="reactionChipLabel" allow-empty />
+    <p v-if="error" class="error" role="alert">{{ error }} <button class="btn-link" @click="refresh">重試</button></p>
+    <p v-else-if="loading && !logs.length" class="text-sm text-muted">讀取中…</p>
+    <p v-else-if="!logs.length" class="text-sm text-muted">
+      {{ filter ? '沒有符合的記錄。' : '還沒有記錄，煮第一道就記下來吧。' }}
+    </p>
+    <LogItem v-for="l in logs" :key="l.id" :log="l" />
+    <button v-if="hasMore" class="btn-ghost mt-2 w-full" @click="loadMore">載入更多</button>
   </section>
 </template>

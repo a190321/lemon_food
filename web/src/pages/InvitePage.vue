@@ -31,7 +31,7 @@ async function join() {
 
 <template>
   <div class="pt-10">
-    <h1 class="text-2xl font-bold">🍋 加入家庭</h1>
+    <h1 class="text-2xl font-bold">加入家庭</h1>
     <div class="card">
       <p v-if="loading" class="text-muted">讀取邀請中…</p>
       <template v-else-if="!info">

@@ -17,6 +17,7 @@ export const router = createRouter({
     { path: '/invite/:code', name: 'invite', component: () => import('./pages/InvitePage.vue'), meta: { setup: true } },
     { path: '/onboarding', name: 'onboarding', component: () => import('./pages/OnboardingPage.vue'), meta: { setup: true } },
     { path: '/', name: 'home', component: () => import('./pages/HomePage.vue') },
+    { path: '/logs/:id', name: 'log-edit', component: () => import('./pages/LogEditPage.vue') },
     { path: '/settings', name: 'settings', component: () => import('./pages/SettingsPage.vue') },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],

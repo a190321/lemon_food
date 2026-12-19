@@ -21,7 +21,7 @@ async function signOut() {
 <template>
   <main class="mx-auto max-w-[680px] px-4 pb-12">
     <div v-if="hh.loadError" class="pt-16" role="alert">
-      <h1 class="text-2xl font-bold">🍋 載入資料時出了問題</h1>
+      <h1 class="text-2xl font-bold">載入資料時出了問題</h1>
       <div class="card">
         <p>{{ hh.loadError }}</p>
         <div class="mt-4 flex gap-2">

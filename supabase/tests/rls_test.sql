@@ -66,7 +66,7 @@ update babies set nickname = '改掉' where id = (select v from t.ids where k='b
 delete from meal_logs;
 select pg_temp.logout();
 select is((select nickname from babies where id = (select v from t.ids where k='baby')), '檸檬', 'C 改不到 A 的寶寶');
-select is((select count(*) from meal_logs)::int, 1, 'C 刪不到 A 的記錄');
+select is((select count(*) from meal_logs where household_id = (select v from t.ids where k='hA'))::int, 1, 'C 刪不到 A 的記錄');
 
 -- ---------- 食譜分享 ----------
 select pg_temp.login('00000000-0000-0000-0000-00000000000c');

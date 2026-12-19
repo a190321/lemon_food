@@ -36,7 +36,7 @@ async function addBaby(v: BabyInput) {
 
 <template>
   <div class="pt-8">
-    <h1 class="text-2xl font-bold">🍋 歡迎！</h1>
+    <h1 class="text-2xl font-bold">歡迎！</h1>
     <p class="text-muted">{{ step === 'household' ? '第 1 步：建立家庭，或加入家人的家庭' : '第 2 步：新增寶寶' }}</p>
 
     <section v-if="step === 'household'" class="card">

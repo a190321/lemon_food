@@ -1,11 +1,7 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect } from '@playwright/test'
+import { devLogin } from './helpers'
 
 const stamp = Date.now()
-async function devLogin(page: Page, email: string, path = '/') {
-  await page.goto(path)
-  await page.getByLabel('測試帳號 email').fill(email)
-  await page.getByRole('button', { name: '登入', exact: true }).click()
-}
 
 test('建立家庭 → 新增寶寶 → 邀請家人加入', async ({ browser }) => {
   // ---- A：第一次登入，建立家庭與寶寶 ----

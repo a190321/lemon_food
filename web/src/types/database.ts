@@ -169,14 +169,14 @@ isOneToOne: false
                   ]
                 },"meal_logs": {
                   Row: {
-                    "amount": string | null,"baby_id": string,"created_at": string,"created_by": string,"date": string,"dish_name": string,"household_id": string,"id": string,"meal": string | null,"note": string,"plan_item_id": string | null,"reaction": string | null,"recipe_id": string | null,"updated_at": string
+                    "amount": string | null,"baby_id": string,"created_at": string,"created_by": string,"date": string,"dish_name": string,"household_id": string,"id": string,"legacy_id": string | null,"meal": string | null,"note": string,"plan_item_id": string | null,"reaction": string | null,"recipe_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount"?: string | null,"baby_id": string,"created_at"?: string,"created_by"?: string,"date": string,"dish_name": string,"household_id": string,"id"?: string,"meal"?: string | null,"note"?: string,"plan_item_id"?: string | null,"reaction"?: string | null,"recipe_id"?: string | null,"updated_at"?: string
+                    "amount"?: string | null,"baby_id": string,"created_at"?: string,"created_by"?: string,"date": string,"dish_name": string,"household_id": string,"id"?: string,"legacy_id"?: string | null,"meal"?: string | null,"note"?: string,"plan_item_id"?: string | null,"reaction"?: string | null,"recipe_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "amount"?: string | null,"baby_id"?: string,"created_at"?: string,"created_by"?: string,"date"?: string,"dish_name"?: string,"household_id"?: string,"id"?: string,"meal"?: string | null,"note"?: string,"plan_item_id"?: string | null,"reaction"?: string | null,"recipe_id"?: string | null,"updated_at"?: string
+                    "amount"?: string | null,"baby_id"?: string,"created_at"?: string,"created_by"?: string,"date"?: string,"dish_name"?: string,"household_id"?: string,"id"?: string,"legacy_id"?: string | null,"meal"?: string | null,"note"?: string,"plan_item_id"?: string | null,"reaction"?: string | null,"recipe_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
