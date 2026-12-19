@@ -18,8 +18,8 @@ export default defineConfig({
       registerType: 'prompt', // 有新版時由 PwaUpdate 元件提示使用者更新
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: '檸檬煮食',
-        short_name: '檸檬煮食',
+        name: '寶貝吃什麼',
+        short_name: '寶貝吃什麼',
         description: '寶寶副食品的食譜、備餐與用餐記錄',
         lang: 'zh-Hant-TW',
         theme_color: '#f5c542',

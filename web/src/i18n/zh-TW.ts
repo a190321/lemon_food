@@ -1,6 +1,6 @@
 // 畫面文字集中在這裡；App 名稱改名只要改 appName（和 vite.config.ts 的 PWA manifest）
 export const t = {
-  appName: '檸檬煮食',
+  appName: '寶貝吃什麼',
   tagline: '寶寶副食品的食譜、備餐與用餐記錄',
 } as const
 
