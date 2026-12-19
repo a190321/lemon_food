@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { RouterView, useRoute } from 'vue-router'
+import BottomNav from './components/BottomNav.vue'
 import PwaUpdate from './components/PwaUpdate.vue'
 import { useHouseholdStore } from './stores/household'
 import { useAuthStore } from './stores/auth'
 
 const hh = useHouseholdStore()
 const auth = useAuthStore()
+const route = useRoute()
 
 function retry() {
   hh.loadError = ''
@@ -19,7 +21,7 @@ async function signOut() {
 </script>
 
 <template>
-  <main class="mx-auto max-w-[680px] px-4 pb-12">
+  <main :class="['mx-auto max-w-[680px] px-4', route.meta.nav ? 'pb-28' : 'pb-12']">
     <div v-if="hh.loadError" class="pt-16" role="alert">
       <h1 class="text-2xl font-bold">載入資料時出了問題</h1>
       <div class="card">
@@ -32,5 +34,6 @@ async function signOut() {
     </div>
     <RouterView v-else />
   </main>
+  <BottomNav v-if="route.meta.nav && !hh.loadError" />
   <PwaUpdate />
 </template>

@@ -65,7 +65,7 @@ test('從舊版匯入：日期轉換、食材併入備註、重複匯入會略�
     headers: { 'access-control-allow-origin': '*' },
   }))
   await setupFamily(page)
-  await page.getByLabel('設定').click()
+  await page.getByRole('link', { name: '設定' }).click()
   await page.getByText('從舊版匯入記錄').click()
   await page.getByLabel('舊版 API 網址').fill(legacyUrl)
   await page.getByRole('button', { name: '讀取' }).click()

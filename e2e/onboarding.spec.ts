@@ -18,7 +18,7 @@ test('建立家庭 → 新增寶寶 → 邀請家人加入', async ({ browser })
   await expect(a.getByLabel('目前的寶寶')).toHaveCount(0)
 
   // ---- A：產生邀請連結 ----
-  await a.getByLabel('設定').click()
+  await a.getByRole('link', { name: '設定' }).click()
   await a.getByRole('button', { name: '產生邀請連結' }).click()
   const link = (await a.locator('p.font-mono').textContent())!.trim()
   expect(link).toMatch(/\/invite\/[A-Z2-9]{8}$/)

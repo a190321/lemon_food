@@ -13,7 +13,7 @@ const { needRefresh, updateServiceWorker } = useRegisterSW({
   <div
     v-if="needRefresh"
     class="fixed inset-x-4 z-20 mx-auto flex max-w-[640px] items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-white shadow-lg"
-    style="bottom: calc(16px + env(safe-area-inset-bottom))"
+    style="bottom: calc(76px + env(safe-area-inset-bottom))"
     role="status"
   >
     <span class="flex-1">有新版本了</span>

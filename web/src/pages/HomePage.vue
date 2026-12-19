@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import ChipGroup from '@/components/ChipGroup.vue'
 import LogForm, { type LogFormValue } from '@/components/LogForm.vue'
 import LogItem from '@/components/LogItem.vue'
 import { useHouseholdStore } from '@/stores/household'
+import { useRecipesStore } from '@/stores/recipes'
 import { errorMessage } from '@/lib/supabase'
 import { PAGE_SIZE, createLog, listLogs, logStats, recentDishNames } from '@/lib/logs'
 import { REACTIONS, topDishes, type MealLog, type Reaction } from '@/domain/logs'
@@ -12,6 +14,12 @@ import { formatAge } from '@/domain/age'
 import { reactionChipLabel } from '@/i18n/zh-TW'
 
 const hh = useHouseholdStore()
+const rs = useRecipesStore()
+const route = useRoute()
+const router = useRouter()
+// 從食譜頁按「記錄這一餐」會帶 ?dish=菜名
+const presetDish = computed(() => (typeof route.query.dish === 'string' ? route.query.dish : ''))
+rs.ensureLoaded().catch(() => {})
 const baby = computed(() => hh.currentBaby)
 
 const stats = ref({ total: 0, love: 0, week: 0 })
@@ -54,6 +62,7 @@ async function save(v: LogFormValue) {
   const name = hh.activeBabies.find(b => b.id === v.baby_id)?.nickname ?? ''
   notice.value = `已記錄「${v.dish_name}」` + (hh.needsBabyPicker ? `（${name}）` : '')
   setTimeout(() => (notice.value = ''), 3000)
+  if (presetDish.value) await router.replace('/')
   await refresh()
 }
 
@@ -77,7 +86,10 @@ watch([() => baby.value?.id, filter], refresh, { immediate: true })
 
   <section class="card">
     <h2 class="text-lg font-bold">新增記錄</h2>
-    <LogForm :key="baby?.id" submit-label="儲存記錄" reset-on-submit :recent-dishes="dishes" :on-submit="save" />
+    <LogForm
+      :key="`${baby?.id}-${presetDish}`" submit-label="儲存記錄" reset-on-submit :recent-dishes="dishes"
+      :recipes="rs.recipes" :initial="presetDish ? { dish_name: presetDish } : undefined" :on-submit="save"
+    />
     <p v-if="notice" class="mt-2 text-center text-sm text-good" role="status">{{ notice }}</p>
   </section>
 

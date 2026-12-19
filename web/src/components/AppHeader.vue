@@ -19,6 +19,5 @@ const hh = useHouseholdStore()
     >
       <option v-for="b in hh.activeBabies" :key="b.id" :value="b.id">{{ b.nickname }}</option>
     </select>
-    <RouterLink to="/settings" :class="['text-2xl', hh.needsBabyPicker ? '' : 'ml-auto']" aria-label="設定">⚙️</RouterLink>
   </header>
 </template>

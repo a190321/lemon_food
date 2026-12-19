@@ -466,6 +466,9 @@ isOneToOne: false
 "can_read_recipe":
 { Args: { "rid": string }; Returns: boolean
                            },
+"can_write_cover":
+{ Args: { "object_name": string }; Returns: boolean
+                           },
 "create_household":
 { Args: { "p_name": string }; Returns: string
                            },
@@ -485,6 +488,9 @@ isOneToOne: false
                            },
 "plan_household":
 { Args: { "pid": string }; Returns: string
+                           },
+"save_recipe":
+{ Args: { "p": Json }; Returns: string
                            },
 "shares_household":
 { Args: { "uid": string }; Returns: boolean

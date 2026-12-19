@@ -5,7 +5,7 @@ import { weekAgo, type ImportRow, type MealLog, type Reaction } from '@/domain/l
 
 export const PAGE_SIZE = 30
 
-export type LogInput = Pick<TablesInsert<'meal_logs'>, 'baby_id' | 'date' | 'meal' | 'dish_name' | 'reaction' | 'amount' | 'note'>
+export type LogInput = Pick<TablesInsert<'meal_logs'>, 'baby_id' | 'date' | 'meal' | 'dish_name' | 'recipe_id' | 'reaction' | 'amount' | 'note'>
 
 export async function listLogs(babyId: string, opts: { reaction?: Reaction | null; offset?: number } = {}) {
   let q = supabase.from('meal_logs').select('*').eq('baby_id', babyId)

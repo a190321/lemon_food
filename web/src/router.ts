@@ -7,6 +7,7 @@ declare module 'vue-router' {
   interface RouteMeta {
     public?: boolean      // 不用登入
     setup?: boolean       // 設定流程中的頁面：不要求已有家庭和寶寶
+    nav?: boolean         // 顯示底部選單
   }
 }
 
@@ -16,9 +17,13 @@ export const router = createRouter({
     { path: '/login', name: 'login', component: () => import('./pages/LoginPage.vue'), meta: { public: true } },
     { path: '/invite/:code', name: 'invite', component: () => import('./pages/InvitePage.vue'), meta: { setup: true } },
     { path: '/onboarding', name: 'onboarding', component: () => import('./pages/OnboardingPage.vue'), meta: { setup: true } },
-    { path: '/', name: 'home', component: () => import('./pages/HomePage.vue') },
-    { path: '/logs/:id', name: 'log-edit', component: () => import('./pages/LogEditPage.vue') },
-    { path: '/settings', name: 'settings', component: () => import('./pages/SettingsPage.vue') },
+    { path: '/', name: 'home', component: () => import('./pages/HomePage.vue'), meta: { nav: true } },
+    { path: '/logs/:id', name: 'log-edit', component: () => import('./pages/LogEditPage.vue'), meta: { nav: true } },
+    { path: '/recipes', name: 'recipes', component: () => import('./pages/RecipesPage.vue'), meta: { nav: true } },
+    { path: '/recipes/new', name: 'recipe-new', component: () => import('./pages/RecipeEditPage.vue'), meta: { nav: true } },
+    { path: '/recipes/:id', name: 'recipe', component: () => import('./pages/RecipeDetailPage.vue'), meta: { nav: true } },
+    { path: '/recipes/:id/edit', name: 'recipe-edit', component: () => import('./pages/RecipeEditPage.vue'), meta: { nav: true } },
+    { path: '/settings', name: 'settings', component: () => import('./pages/SettingsPage.vue'), meta: { nav: true } },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })

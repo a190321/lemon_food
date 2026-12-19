@@ -2,7 +2,7 @@
 -- 角色：A = 家庭 A 的擁有者；B = 被 A 邀請加入的成員；C = 另一個家庭（外人）
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(32);
+select plan(38);
 
 -- ---------- 測試工具 ----------
 create function pg_temp.login(uid uuid) returns void language sql as $$
@@ -47,6 +47,21 @@ insert into meal_logs (household_id, baby_id, date, dish_name, reaction)
   select (select v from t.ids where k='hA'), (select v from t.ids where k='baby'), '2026-12-18', '私房燉飯', 'love';
 select is((select count(*) from meal_logs)::int, 1, 'A 看得到自己的記錄');
 select lives_ok($$ select create_invite((select v from t.ids where k='hA')) $$, 'A 可以建立邀請');
+-- 儲存食譜（P3）
+insert into meal_logs (household_id, baby_id, date, dish_name)
+  select (select v from t.ids where k='hA'), (select v from t.ids where k='baby'), '2026-12-17', '南瓜粥';
+insert into t.ids select 'rSoup', save_recipe(jsonb_build_object(
+  'household_id', (select v from t.ids where k='hA'), 'title', '南瓜粥', 'servings', 2, 'tags', '["粥"]'::jsonb,
+  'ingredients', '[{"name":"南瓜","quantity":"100","unit":"g"},{"name":"測試新食材","quantity":"","unit":"適量"},{"name":"  "}]'::jsonb,
+  'steps', '["蒸熟南瓜", "", "  壓泥  "]'::jsonb));
+select is((select count(*) from recipe_ingredients where recipe_id = (select v from t.ids where k='rSoup'))::int, 2,
+  'save_recipe 寫入食材，略過空白名稱');
+select is((select array_agg(body order by position) from recipe_steps where recipe_id = (select v from t.ids where k='rSoup')),
+  array['蒸熟南瓜','壓泥'], 'save_recipe 寫入步驟，略過空白並去掉前後空白');
+select ok(exists(select 1 from ingredients where name = '測試新食材' and created_by = '00000000-0000-0000-0000-00000000000a'),
+  '找不到的食材自動加入字典');
+select is((select recipe_id from meal_logs where dish_name = '南瓜粥'), (select v from t.ids where k='rSoup'),
+  '新增食譜時自動連結同名的記錄');
 insert into t.codes select code from household_invites;
 select pg_temp.logout();
 
@@ -66,7 +81,7 @@ update babies set nickname = '改掉' where id = (select v from t.ids where k='b
 delete from meal_logs;
 select pg_temp.logout();
 select is((select nickname from babies where id = (select v from t.ids where k='baby')), '檸檬', 'C 改不到 A 的寶寶');
-select is((select count(*) from meal_logs where household_id = (select v from t.ids where k='hA'))::int, 1, 'C 刪不到 A 的記錄');
+select is((select count(*) from meal_logs where household_id = (select v from t.ids where k='hA'))::int, 2, 'C 刪不到 A 的記錄');
 
 -- ---------- 食譜分享 ----------
 select pg_temp.login('00000000-0000-0000-0000-00000000000c');
@@ -84,6 +99,10 @@ select throws_ok($$ insert into recipes (household_id, title) select v, '冒名'
 select throws_ok($$ insert into meal_logs (household_id, baby_id, date, dish_name)
   select (select v from t.ids where k='hC'), (select v from t.ids where k='baby'), '2026-12-18', 'x' $$,
   '23503', null, 'C 不能用 A 的寶寶寫記錄（複合外鍵）');
+select throws_ok($$ select save_recipe(jsonb_build_object('household_id', (select v from t.ids where k='hA'), 'title', '冒名')) $$,
+  '42501', null, 'C 不能用 save_recipe 在 A 的家庭新增食譜');
+select throws_ok($$ select save_recipe(jsonb_build_object('id', (select v from t.ids where k='rPub'), 'title', '被改了')) $$,
+  'P0002', 'recipe not found', 'C 不能用 save_recipe 修改 A 的公開食譜');
 select pg_temp.logout();
 select is((select title from recipes where id = (select v from t.ids where k='rPub')), '公開炊飯', 'C 改不到 A 的公開食譜');
 
@@ -93,7 +112,7 @@ select is((select status from get_invite((select code from t.codes))), 'valid', 
 select is(accept_invite(lower((select code from t.codes))), (select v from t.ids where k='hA'), 'B 接受邀請（大小寫不拘）');
 select is((select count(*) from babies)::int, 1, 'B 加入後看得到寶寶');
 select is((select count(*) from profiles)::int, 2, 'B 看得到 A 和自己的 profile');
-select is((select count(*) from recipes)::int, 2, 'B 看得到家庭的兩道食譜');
+select is((select count(*) from recipes)::int, 3, 'B 看得到家庭的三道食譜');
 delete from household_members where user_id = '00000000-0000-0000-0000-00000000000a';
 select pg_temp.logout();
 select is((select count(*) from household_members where household_id = (select v from t.ids where k='hA'))::int, 2,

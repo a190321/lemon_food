@@ -5,6 +5,7 @@ import AppHeader from '@/components/AppHeader.vue'
 import LogForm, { type LogFormValue } from '@/components/LogForm.vue'
 import { errorMessage } from '@/lib/supabase'
 import { deleteLog, getLog, updateLog } from '@/lib/logs'
+import { useRecipesStore } from '@/stores/recipes'
 import type { Amount, Meal, MealLog, Reaction } from '@/domain/logs'
 
 const route = useRoute()
@@ -14,6 +15,8 @@ const log = ref<MealLog | null>(null)
 const loading = ref(true)
 const error = ref('')
 const confirmDelete = ref(false)
+const rs = useRecipesStore()
+rs.ensureLoaded().catch(() => {})
 
 onMounted(async () => {
   try { log.value = await getLog(id) } catch (e) { error.value = errorMessage(e) } finally { loading.value = false }

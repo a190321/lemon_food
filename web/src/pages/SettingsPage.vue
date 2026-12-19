@@ -4,9 +4,11 @@ import { useRouter } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import BabyForm, { type BabyInput } from '@/components/BabyForm.vue'
 import LegacyImport from '@/components/LegacyImport.vue'
+import BabyAvoidEditor from '@/components/BabyAvoidEditor.vue'
 import { supabase, errorMessage } from '@/lib/supabase'
 import { useAuthStore } from '@/stores/auth'
 import { useHouseholdStore, type Baby } from '@/stores/household'
+import { useRecipesStore } from '@/stores/recipes'
 import { formatAge } from '@/domain/age'
 import { roleLabel } from '@/i18n/zh-TW'
 
@@ -64,6 +66,7 @@ const setArchived = (b: Baby, on: boolean) => run(() => hh.updateBaby(b.id, { ar
 async function signOut() {
   await auth.signOut()
   hh.reset()
+  useRecipesStore().reset()
   await router.replace('/login')
 }
 </script>
@@ -84,6 +87,7 @@ async function signOut() {
             <b class="text-lg">{{ b.nickname }}</b>
             <span v-if="b.birth_date" class="text-sm text-muted">・{{ formatAge(b.birth_date) }}（{{ b.birth_date }}）</span>
             <p v-if="b.notes" class="text-sm text-muted">{{ b.notes }}</p>
+            <BabyAvoidEditor :baby-id="b.id" :baby-name="b.nickname" />
           </div>
           <button class="btn-link" @click="editingId = b.id">編輯</button>
           <!-- 至少要保留一個寶寶，記錄才有對象 -->
