@@ -32,10 +32,10 @@ test('新增、篩選、編輯、刪除用餐記錄', async ({ page }) => {
 
   // 篩選
   const history = page.locator('section', { hasText: '歷史記錄' })
-  await history.getByRole('radio', { name: '🙅 不吃' }).click()
+  await history.getByRole('radio', { name: '不吃' }).click()
   await expect(history.getByRole('link')).toHaveCount(1)
   await expect(history.getByRole('link')).toContainText('奶油鮭魚炊飯')
-  await history.getByRole('radio', { name: '🙅 不吃' }).click() // 再點一次取消篩選
+  await history.getByRole('radio', { name: '不吃' }).click() // 再點一次取消篩選
   await expect(history.getByRole('link')).toHaveCount(2)
 
   // 編輯
@@ -51,37 +51,4 @@ test('新增、篩選、編輯、刪除用餐記錄', async ({ page }) => {
   await page.getByRole('button', { name: '刪除', exact: true }).click()
   await expect(history.getByRole('link')).toHaveCount(1)
   await expect(stat(page, '總記錄')).toHaveText('1')
-})
-
-test('從舊版匯入：日期轉換、食材併入備註、重複匯入會略過', async ({ page }) => {
-  const legacyUrl = 'https://script.google.com/macros/s/TEST/exec'
-  await page.route(`${legacyUrl}**`, route => route.fulfill({
-    json: [
-      { id: '1734500000001', date: 'Fri Dec 18 2026 00:00:00 GMT+0800 (Taipei Standard Time)', dish: '牛肉時蔬燉飯',
-        ingredients: '牛絞肉、洋蔥', reaction: '愛吃', amount: '吃光', note: '' },
-      { id: '1734500000002', date: '2026-12-17', dish: '奶油鮭魚炊飯', ingredients: '', reaction: '普通', amount: '一半', note: '玉米筍切小' },
-      { id: '1734500000003', date: '2026-12-16', dish: '', ingredients: '', reaction: '', amount: '', note: '' },
-    ],
-    headers: { 'access-control-allow-origin': '*' },
-  }))
-  await setupFamily(page)
-  await page.getByRole('link', { name: '設定' }).click()
-  await page.getByText('從舊版匯入記錄').click()
-  await page.getByLabel('舊版 API 網址').fill(legacyUrl)
-  await page.getByRole('button', { name: '讀取' }).click()
-  await expect(page.getByText('找到 2 筆可以匯入的記錄')).toBeVisible()
-  await expect(page.getByText('另有 1 筆缺少菜名或日期')).toBeVisible()
-  await page.getByRole('button', { name: '匯入 2 筆' }).click()
-  await expect(page.getByText('匯入完成：新增 2 筆。')).toBeVisible()
-
-  // 再匯入一次：全部略過
-  await page.getByRole('button', { name: '讀取' }).click()
-  await page.getByRole('button', { name: '匯入 2 筆' }).click()
-  await expect(page.getByText('新增 0 筆，2 筆之前已經匯入過')).toBeVisible()
-
-  await page.goto('/')
-  const history = page.locator('section', { hasText: '歷史記錄' })
-  await expect(history.getByRole('link')).toHaveCount(2)
-  await expect(history.getByRole('link').first()).toContainText('2026-12-18')
-  await expect(history.getByText('食材：牛絞肉、洋蔥')).toBeVisible()
 })

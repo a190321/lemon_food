@@ -3,7 +3,6 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import BabyForm, { type BabyInput } from '@/components/BabyForm.vue'
-import LegacyImport from '@/components/LegacyImport.vue'
 import BabyAvoidEditor from '@/components/BabyAvoidEditor.vue'
 import { supabase, errorMessage } from '@/lib/supabase'
 import { useAuthStore } from '@/stores/auth'
@@ -140,10 +139,6 @@ async function signOut() {
       <p class="mt-2 text-xs text-muted">把連結傳給家人，對方用 Google 登入後就會加入。連結 7 天內有效，只能使用一次。</p>
     </div>
     <button v-else class="btn-ghost w-full" @click="createInvite">產生邀請連結</button>
-  </section>
-
-  <section class="card">
-    <LegacyImport />
   </section>
 
   <section class="card">

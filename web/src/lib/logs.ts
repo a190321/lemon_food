@@ -1,7 +1,7 @@
 // 用餐記錄的資料存取。權限由 RLS 控制，這裡只負責組查詢。
 import { supabase } from './supabase'
 import type { TablesInsert, TablesUpdate } from '@/types/database'
-import { weekAgo, type ImportRow, type MealLog, type Reaction } from '@/domain/logs'
+import { weekAgo, type MealLog, type Reaction } from '@/domain/logs'
 
 export const PAGE_SIZE = 30
 
@@ -63,18 +63,4 @@ export async function updateLog(id: string, patch: TablesUpdate<'meal_logs'>) {
 export async function deleteLog(id: string) {
   const { error } = await supabase.from('meal_logs').delete().eq('id', id)
   if (error) throw error
-}
-
-/** 匯入舊資料：同一個 legacy_id 已經匯入過就略過。回傳實際新增的筆數 */
-export async function importLegacyLogs(householdId: string, babyId: string, rows: ImportRow[]): Promise<number> {
-  let inserted = 0
-  for (let i = 0; i < rows.length; i += 200) {
-    const chunk = rows.slice(i, i + 200).map(r => ({ ...r, household_id: householdId, baby_id: babyId }))
-    const { data, error } = await supabase.from('meal_logs')
-      .upsert(chunk, { onConflict: 'household_id,legacy_id', ignoreDuplicates: true })
-      .select('id')
-    if (error) throw error
-    inserted += data.length
-  }
-  return inserted
 }

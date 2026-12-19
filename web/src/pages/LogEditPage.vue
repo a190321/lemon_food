@@ -43,7 +43,7 @@ async function remove() {
     <section class="card">
       <LogForm
         submit-label="儲存修改" :on-submit="save" :initial="{
-          baby_id: log.baby_id, date: log.date, meal: log.meal as Meal | null, dish_name: log.dish_name,
+          baby_id: log.baby_id, date: log.date, recipe_id: log.recipe_id, meal: log.meal as Meal | null, dish_name: log.dish_name,
           reaction: log.reaction as Reaction | null, amount: log.amount as Amount | null, note: log.note,
         }"
       />

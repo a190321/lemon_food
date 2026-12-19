@@ -7,7 +7,7 @@ test('食譜：新增、份數換算、過敏警告、連結記錄、從食譜�
   // 先有一筆同名的舊記錄，新增食譜時要自動連過來
   const logForm = page.locator('section', { hasText: '新增記錄' })
   await logForm.getByLabel('菜名', { exact: true }).fill('奶油鮭魚炊飯')
-  await logForm.getByRole('radio', { name: '😋 愛吃' }).click()
+  await logForm.getByRole('radio', { name: '愛吃' }).click()
   await logForm.getByRole('button', { name: '儲存記錄' }).click()
   await expect(page.getByRole('status')).toContainText('已記錄')
 
@@ -61,14 +61,24 @@ test('食譜：新增、份數換算、過敏警告、連結記錄、從食譜�
 
   // 從食譜記錄一餐 → 自動連結食譜
   await page.getByRole('link', { name: /奶油鮭魚炊飯/ }).click()
-  await page.getByRole('button', { name: '記錄這一餐' }).click()
-  await expect(logForm.getByLabel('菜名', { exact: true })).toHaveValue('奶油鮭魚炊飯')
-  await logForm.getByRole('radio', { name: '😐 普通' }).click()
+  await page.getByRole('button', { name: '記錄', exact: true }).click()
+  // 有食譜時菜名是下拉選單，已自動選好這道食譜
+  await expect(logForm.getByLabel('菜名', { exact: true }).locator('option:checked')).toHaveText('奶油鮭魚炊飯')
+  await logForm.getByRole('radio', { name: '普通' }).click()
   await logForm.getByRole('button', { name: '儲存記錄' }).click()
   await expect(page.getByRole('status')).toContainText('已記錄')
   await page.getByRole('link', { name: '食譜' }).click()
   await page.getByRole('link', { name: /奶油鮭魚炊飯/ }).click()
   await expect(page.getByText('吃過 2 次，愛吃 1 次')).toBeVisible()
+
+  // 有食譜時也可以自己填寫菜名
+  await page.getByRole('link', { name: '記錄' }).click()
+  await logForm.getByLabel('菜名', { exact: true }).selectOption('自己填寫菜名')
+  await logForm.getByLabel('自己填寫的菜名').fill('蒸蛋')
+  await logForm.getByRole('button', { name: '儲存記錄' }).click()
+  await expect(page.getByRole('status')).toContainText('已記錄「蒸蛋」')
+  await page.getByRole('link', { name: '食譜' }).click()
+  await page.getByRole('link', { name: /奶油鮭魚炊飯/ }).click()
 
   // 編輯：改名、刪掉一項食材
   await page.getByRole('link', { name: '編輯' }).click()

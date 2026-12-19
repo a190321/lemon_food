@@ -47,7 +47,7 @@ const img = computed(() => coverUrl(recipe.value?.cover_path ?? null))
 const isOwn = computed(() => recipe.value?.household_id === hh.household?.id)
 
 function logThis() {
-  router.push({ path: '/', query: { dish: recipe.value!.title } })
+  router.push({ path: '/', query: { dish: recipe.value!.title, recipe: recipe.value!.id } })
 }
 </script>
 
@@ -63,6 +63,7 @@ function logThis() {
     <div class="mt-2 flex items-start gap-2">
       <h1 class="flex-1 text-2xl font-bold">{{ recipe.title }}</h1>
       <RouterLink v-if="isOwn" :to="`/recipes/${recipe.id}/edit`" class="btn-ghost shrink-0 px-4 py-1.5 text-sm">編輯</RouterLink>
+      <button v-if="!recipe.deleted_at" class="btn-primary shrink-0 px-4 py-1.5 text-sm" @click="logThis">記錄</button>
     </div>
     <p v-if="recipe.deleted_at" class="mt-1 rounded-xl bg-line px-3 py-1.5 text-sm">這道食譜已經刪除，只保留給舊記錄查看。</p>
     <div class="mt-1 flex flex-wrap gap-1 text-xs">
@@ -126,7 +127,7 @@ function logThis() {
         吃過 <b>{{ history.count }}</b> 次，愛吃 <b>{{ history.love }}</b> 次。
         最近一次 {{ history.last?.date }}<template v-if="history.last?.reaction">：{{ reactionLabel[history.last.reaction as keyof typeof reactionLabel] }}</template>
       </p>
-      <button class="btn-primary mt-3 w-full" @click="logThis">記錄這一餐</button>
+      <button v-if="!recipe.deleted_at" class="btn-primary mt-3 w-full" @click="logThis">記錄這一餐</button>
     </section>
   </template>
 </template>

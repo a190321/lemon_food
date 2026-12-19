@@ -11,7 +11,7 @@ import { errorMessage } from '@/lib/supabase'
 import { PAGE_SIZE, createLog, listLogs, logStats, recentDishNames } from '@/lib/logs'
 import { REACTIONS, topDishes, type MealLog, type Reaction } from '@/domain/logs'
 import { formatAge } from '@/domain/age'
-import { reactionChipLabel } from '@/i18n/zh-TW'
+import { reactionColor, reactionLabel } from '@/i18n/zh-TW'
 
 const hh = useHouseholdStore()
 const rs = useRecipesStore()
@@ -19,6 +19,7 @@ const route = useRoute()
 const router = useRouter()
 // 從食譜頁按「記錄這一餐」會帶 ?dish=菜名
 const presetDish = computed(() => (typeof route.query.dish === 'string' ? route.query.dish : ''))
+const presetRecipe = computed(() => (typeof route.query.recipe === 'string' ? route.query.recipe : null))
 rs.ensureLoaded().catch(() => {})
 const baby = computed(() => hh.currentBaby)
 
@@ -88,14 +89,14 @@ watch([() => baby.value?.id, filter], refresh, { immediate: true })
     <h2 class="text-lg font-bold">新增記錄</h2>
     <LogForm
       :key="`${baby?.id}-${presetDish}`" submit-label="儲存記錄" reset-on-submit :recent-dishes="dishes"
-      :recipes="rs.recipes" :initial="presetDish ? { dish_name: presetDish } : undefined" :on-submit="save"
+      :recipes="rs.recipes" :initial="presetDish ? { dish_name: presetDish, recipe_id: presetRecipe } : undefined" :on-submit="save"
     />
     <p v-if="notice" class="mt-2 text-center text-sm text-good" role="status">{{ notice }}</p>
   </section>
 
   <section class="card">
     <h2 class="text-lg font-bold">歷史記錄</h2>
-    <ChipGroup v-model="filter" label="依反應篩選" :options="REACTIONS" :labels="reactionChipLabel" allow-empty />
+    <ChipGroup v-model="filter" label="依反應篩選" :options="REACTIONS" :labels="reactionLabel" :colors="reactionColor" allow-empty />
     <p v-if="error" class="error" role="alert">{{ error }} <button class="btn-link" @click="refresh">重試</button></p>
     <p v-else-if="loading && !logs.length" class="text-sm text-muted">讀取中…</p>
     <p v-else-if="!logs.length" class="text-sm text-muted">
