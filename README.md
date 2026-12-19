@@ -7,7 +7,7 @@
 
 ## 技術
 
-Vue 3 + TypeScript + Vite + Tailwind CSS（PWA）／Supabase（Postgres、Auth、RLS）／Cloudflare Pages
+Vue 3 + TypeScript + Vite + Tailwind CSS（PWA）／Supabase（Postgres、Auth、RLS）／Cloudflare Workers
 
 ## 快速開始
 

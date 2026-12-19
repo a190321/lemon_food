@@ -60,24 +60,25 @@ npm run dev                 # http://127.0.0.1:5173
    - Site URL：`https://<你的 pages 網址>.pages.dev`
    - Redirect URLs：加上 `https://<你的 pages 網址>.pages.dev/**`
 
-## 4. Cloudflare Pages
+## 4. Cloudflare Workers（靜態網站）
 
-1. 到 https://dash.cloudflare.com 註冊 →「Workers & Pages → 建立 → Pages → 連接到 Git」，選 GitHub 的 `lemon_food` repo。
+部署設定已經寫在 repo 的 `wrangler.jsonc`（輸出目錄 `dist`、單頁應用路由）。
+
+1. 到 https://dash.cloudflare.com →「Workers & Pages → 建立 → 匯入存放庫（Import a repository）」，選 GitHub 的 `lemon_food`。
 2. 建置設定：
    | 項目 | 值 |
    |---|---|
+   | 專案名稱 | `lemon-food`（**要和 `wrangler.jsonc` 的 `name` 一致**） |
    | 生產分支 | `main` |
    | 建置命令 | `npm run build` |
-   | 建置輸出目錄 | `dist` |
-3. 環境變數（生產和預覽都要設定）：
+   | 部署命令 | `npx wrangler deploy`（預設值） |
+3. 「設定 → 建置 → 變數和祕密」（**建置變數**，不是執行階段變數；Vite 在 build 時才會讀取）：
    | 名稱 | 值 |
    |---|---|
    | `VITE_SUPABASE_URL` | 第 2 步的 Project URL |
    | `VITE_SUPABASE_ANON_KEY` | 第 2 步的 anon / publishable key |
    | `NODE_VERSION` | `24` 以上的 LTS 版本 |
-4. 部署完成後會得到 `https://<名稱>.pages.dev`，回到第 3 步把這個網址填進 Google 和 Supabase 的設定。
-
-> 每個 PR 都會有自己的預覽網址。預覽網址要能用 Google 登入的話，Supabase 的 Redirect URLs 要另外加上 `https://*.<名稱>.pages.dev/**`。
+4. 部署完成後會得到 `https://lemon-food.<帳號子網域>.workers.dev`，回到第 3 步把這個網址填進 Google 和 Supabase 的設定（下文的「pages 網址」都換成這個網址）。
 
 ## 5. 上線後檢查
 

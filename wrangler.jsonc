@@ -1,0 +1,11 @@
+// Cloudflare Workers 靜態網站部署設定（Workers Builds 會在 npm run build 後執行 npx wrangler deploy）
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lemon-food",            // 要和 Cloudflare 上的 Worker 專案名稱一致
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // 單頁應用：/invite/XXXX、/settings 這類路徑都回 index.html，由 Vue Router 處理
+    "not_found_handling": "single-page-application"
+  }
+}
