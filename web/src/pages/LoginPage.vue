@@ -43,7 +43,7 @@ async function devLogin() {
 <template>
   <div class="flex min-h-[80vh] flex-col justify-center">
     <h1 class="text-3xl font-bold">{{ t.appName }}</h1>
-    <p class="mt-1 text-muted">{{ t.tagline }}</p>
+    <p class="hand mt-1 text-lg text-muted">{{ t.tagline }}</p>
     <div class="card mt-8">
       <div v-if="useGis" ref="gisEl" class="flex min-h-11 justify-center" aria-label="使用 Google 帳號登入"></div>
       <button v-else class="btn-ghost w-full" :disabled="busy" @click="google">

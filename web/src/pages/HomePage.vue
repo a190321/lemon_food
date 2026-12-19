@@ -81,9 +81,9 @@ watch([() => baby.value?.id, filter], refresh, { immediate: true })
       {{ baby?.nickname }}<span v-if="baby?.birth_date" class="ml-2 font-sans text-sm font-normal text-muted">{{ formatAge(baby.birth_date) }}</span>
     </h2>
     <div class="mt-3 grid grid-cols-3">
-      <div><b class="num block text-3xl leading-none">{{ stats.total }}</b><span class="text-xs text-muted">總記錄</span></div>
-      <div><b class="num block text-3xl leading-none text-good">{{ stats.love }}</b><span class="text-xs text-muted">愛吃</span></div>
-      <div><b class="num block text-3xl leading-none">{{ stats.week }}</b><span class="text-xs text-muted">最近 7 天</span></div>
+      <div><b class="num block text-3xl leading-none">{{ stats.total }}</b><span class="hand text-sm text-muted">總記錄</span></div>
+      <div><b class="num block text-3xl leading-none text-good">{{ stats.love }}</b><span class="hand text-sm text-muted">愛吃</span></div>
+      <div><b class="num block text-3xl leading-none">{{ stats.week }}</b><span class="hand text-sm text-muted">最近 7 天</span></div>
     </div>
   </section>
 

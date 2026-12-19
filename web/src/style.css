@@ -36,7 +36,7 @@
 
 /* @utility 才能被其他 class @apply */
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-[3px] px-5 py-2.5 text-base font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply inline-flex items-center justify-center gap-2 rounded-[3px] px-5 py-2.5 font-hand text-[17px] font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
 }
 /* 螢光筆畫線：文字下半段塗黃 */
 @utility marker {
@@ -47,7 +47,7 @@
   /* 區塊：不用卡片，用虛線分段，像一頁筆記 */
   .card { @apply my-6 border-t-[1.5px] border-dashed border-line pt-4; }
   .card > h2:first-child, .card > div:first-child > h2:first-child { @apply text-xl; }
-  .field { @apply block text-sm text-muted mt-3 mb-1; }
+  .field { @apply block font-hand text-[15px] text-muted mt-3 mb-1; }
   /* 欄位：手帳上的底線 */
   .input {
     @apply w-full rounded-none border-0 border-b-[1.5px] border-ink bg-transparent px-1 py-1.5 text-base text-ink outline-none;
@@ -56,11 +56,13 @@
   textarea.input { @apply rounded-[3px] border-[1.5px] border-line px-2; }
   .btn-primary { @apply btn bg-ink text-bg shadow-[3px_3px_0_var(--color-lemon)]; }
   .btn-ghost { @apply btn border-[1.5px] border-ink bg-transparent text-ink font-normal; }
-  .btn-link { @apply text-sm text-ink underline decoration-dotted underline-offset-4 cursor-pointer; }
+  /* 手寫字：菜名、食材名等短文字用 */
+  .hand { font-family: var(--font-hand); }
+  .btn-link { @apply font-hand text-sm text-ink underline decoration-dotted underline-offset-4 cursor-pointer; }
   .error { @apply text-sm text-bad mt-2; }
   .num { font-family: var(--font-mono); }
   /* 小標籤：細框、方角，像貼在手帳上的標籤貼 */
-  .tag { @apply inline-block rounded-[3px] border border-line px-1.5 text-muted; }
+  .tag { @apply inline-block rounded-[3px] border border-line px-1.5 font-hand text-muted; }
   /* 提示框：過敏紅、避開黃 */
   .note-bad { @apply rounded-[3px] border-l-4 border-bad bg-bad/10 px-3 py-2 text-bad; }
   .note-warn { @apply rounded-[3px] border-l-4 border-ok bg-ok/10 px-3 py-2; }

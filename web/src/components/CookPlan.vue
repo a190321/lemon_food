@@ -75,7 +75,7 @@ const remaining = computed(() => lines.value.filter(l => !plan.checked.has(l.key
         <li v-for="it in g.items" :key="it.id" class="border-b border-dashed border-line py-2 last:border-0" :aria-label="it.title">
           <div class="flex items-center gap-2">
             <div class="min-w-0 flex-1">
-              <RouterLink :to="`/recipes/${it.recipe_id}`" class="block truncate font-bold">{{ it.title }}</RouterLink>
+              <RouterLink :to="`/recipes/${it.recipe_id}`" class="hand block truncate text-[17px] font-bold">{{ it.title }}</RouterLink>
               <span class="text-xs text-muted">
                 {{ it.servings }} 份<template v-if="it.meal">・{{ mealLabel[it.meal] }}</template>
                 <template v-if="it.deleted">・食譜已刪除</template>
@@ -132,7 +132,7 @@ const remaining = computed(() => lines.value.filter(l => !plan.checked.has(l.key
     <div class="mt-1 flex flex-wrap items-center gap-2 text-sm">
       <label class="flex items-center gap-1.5">
         <input v-model="limit" type="checkbox" class="check">
-        只算到
+        <span class="hand text-base">只算到</span>
       </label>
       <input v-model="until" type="date" class="input w-auto py-1" :disabled="!limit" aria-label="採買算到哪一天">
       <span class="text-xs text-muted">沒排日期的菜一律算進去</span>
@@ -148,9 +148,9 @@ const remaining = computed(() => lines.value.filter(l => !plan.checked.has(l.key
               type="checkbox" class="check mt-1" :checked="plan.checked.has(l.key)"
               @change="run(() => plan.toggle(l.ingredient_id, l.unit))"
             >
-            <span :class="['flex-1', plan.checked.has(l.key) ? 'text-muted line-through decoration-bad decoration-[1.5px]' : '']">
+            <span :class="['hand flex-1 text-[17px]', plan.checked.has(l.key) ? 'text-muted line-through decoration-bad decoration-[1.5px]' : '']">
               {{ l.name }}
-              <span class="block text-xs text-muted no-underline">{{ l.dishes.join('、') }}</span>
+              <span class="block font-sans text-xs text-muted no-underline">{{ l.dishes.join('、') }}</span>
             </span>
             <span :class="['num shrink-0', plan.checked.has(l.key) ? 'text-muted line-through decoration-bad decoration-[1.5px]' : '']">
               {{ formatQuantity(l.quantity, l.unit) }} {{ l.unit }}

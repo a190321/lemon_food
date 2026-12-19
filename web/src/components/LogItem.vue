@@ -13,10 +13,10 @@ const [, m, d] = props.log.date.split('-')
   <RouterLink :to="`/logs/${log.id}`" class="grid grid-cols-[3.5rem_1fr_auto] items-start gap-x-3 border-b border-line py-3 last:border-0">
     <div class="num text-sm leading-tight text-muted">
       <b class="block text-[17px] text-ink">{{ Number(m) }}/{{ Number(d) }}</b>
-      <span class="font-sans text-xs">{{ log.meal ? mealLabel[log.meal as keyof typeof mealLabel] : '' }}</span>
+      <span class="hand text-xs">{{ log.meal ? mealLabel[log.meal as keyof typeof mealLabel] : '' }}</span>
     </div>
     <div class="min-w-0">
-      <b class="block text-base font-medium">{{ log.dish_name }}</b>
+      <b class="hand block text-[17px] font-bold">{{ log.dish_name }}</b>
       <div class="text-xs text-muted">
         <template v-if="log.amount">吃了{{ amountLabel[log.amount as keyof typeof amountLabel] }}</template>
         <template v-if="log.amount && log.note">・</template>

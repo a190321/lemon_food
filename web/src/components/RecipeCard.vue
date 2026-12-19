@@ -22,7 +22,7 @@ const img = computed(() => coverUrl(props.recipe.cover_path))
       <div v-else class="flex size-full items-center justify-center font-hand text-2xl text-muted" aria-hidden="true">{{ recipe.title.slice(0, 1) }}</div>
     </div>
     <div class="min-w-0 flex-1">
-      <b class="block truncate text-[17px] font-medium">{{ recipe.title }}</b>
+      <b class="hand block truncate text-lg font-bold">{{ recipe.title }}</b>
       <div class="mt-0.5 flex flex-wrap gap-1 text-xs">
         <span v-if="avoid.allergy.length" class="tag border-bad font-bold text-bad">⚠ 含過敏食材：{{ avoid.allergy.join('、') }}</span>
         <span v-if="avoid.avoid.length" class="tag border-ok text-ink">含避開食材：{{ avoid.avoid.join('、') }}</span>

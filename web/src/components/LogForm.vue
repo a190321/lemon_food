@@ -129,10 +129,10 @@ async function submit() {
       :aria-label="hasRecipes ? '自己填寫的菜名' : undefined" placeholder="輸入菜名"
     >
     <div v-if="recentDishes?.length" class="mt-1.5 flex flex-wrap items-center gap-1.5">
-      <span class="text-xs text-muted">最近吃過</span>
+      <span class="hand text-sm text-muted">最近吃過</span>
       <button
         v-for="d in recentDishes" :key="d" type="button"
-        class="px-1 py-0.5 text-sm underline decoration-muted decoration-dotted underline-offset-4" @click="pickRecent(d)"
+        class="hand px-1 py-0.5 text-base underline decoration-muted decoration-dotted underline-offset-4" @click="pickRecent(d)"
       >
         {{ d }}
       </button>

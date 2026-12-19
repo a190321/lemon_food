@@ -146,7 +146,7 @@ function logThis() {
           :class="['flex gap-2 border-b border-dashed border-line py-1.5 last:border-0',
                    avoidReason(i.ingredient_id) === 'allergy' ? 'font-bold text-bad' : '']"
         >
-          <span class="flex-1">
+          <span class="hand flex-1 text-[17px]">
             {{ i.ingredients?.name }}
             <span v-if="i.prep_note" class="text-sm text-muted">（{{ i.prep_note }}）</span>
             <span v-if="avoidReason(i.ingredient_id) === 'allergy'" class="text-xs">⚠ 過敏</span>

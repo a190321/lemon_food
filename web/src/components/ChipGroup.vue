@@ -40,7 +40,7 @@ const stampStyle = (o: T) => {
   <div v-else class="my-1 flex flex-wrap gap-x-3 gap-y-1" role="radiogroup" :aria-label="label">
     <button
       v-for="o in options" :key="o" type="button" role="radio" :aria-checked="model === o"
-      :class="['px-1.5 py-1 text-[15px]', model === o ? 'marker font-bold' : 'text-ink/80']"
+      :class="['px-1.5 py-1 font-hand text-base', model === o ? 'marker font-bold' : 'text-ink/80']"
       @click="pick(o)"
     >
       {{ labels[o] }}
