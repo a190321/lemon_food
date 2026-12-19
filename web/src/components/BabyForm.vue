@@ -38,11 +38,11 @@ async function submit() {
 <template>
   <form @submit.prevent="submit">
     <label class="field" for="baby-nickname">暱稱</label>
-    <input id="baby-nickname" v-model="form.nickname" class="input" maxlength="30" placeholder="例如：檸檬" required>
+    <input id="baby-nickname" v-model="form.nickname" class="input" maxlength="30" required>
     <label class="field" for="baby-birth">生日（選填，用來判斷適合的食譜）</label>
     <input id="baby-birth" v-model="form.birth_date" class="input" type="date" :max="today">
     <label class="field" for="baby-notes">備註（選填）</label>
-    <textarea id="baby-notes" v-model="form.notes" class="input" rows="2" placeholder="例如：還在練習咀嚼，食物要切小丁"></textarea>
+    <textarea id="baby-notes" v-model="form.notes" class="input" rows="2"></textarea>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <div class="mt-4 flex gap-2">
       <button type="submit" class="btn-primary flex-1" :disabled="busy">{{ busy ? '儲存中…' : submitLabel }}</button>
