@@ -59,6 +59,13 @@ npm run dev                 # http://127.0.0.1:5173
 5. Supabase Dashboard →「Authentication → URL Configuration」：
    - Site URL：`https://<你的 pages 網址>.pages.dev`
    - Redirect URLs：加上 `https://<你的 pages 網址>.pages.dev/**`
+6. **Google 登入按鈕**（讓 Google 畫面顯示我們的網址，而不是 `xxx.supabase.co`）：
+   - 回到第 3 步的 OAuth 用戶端，在「已授權的 JavaScript 來源」加上：
+     - `https://lemon-food.<帳號子網域>.workers.dev`（正式網址）
+     - `http://localhost` 和 `http://localhost:5173`（本機測試用，Google 規定兩個都要加）
+   - 把同一個 **Client ID**（不是 Secret）設成 Cloudflare 的建置變數 `VITE_GOOGLE_CLIENT_ID`（見第 4 步）。Client ID 是公開值，可以放在前端。
+   - 沒設定 `VITE_GOOGLE_CLIENT_ID` 時，登入頁會退回原本的轉址登入，一樣能用，只是畫面會顯示 `xxx.supabase.co`。
+   - Google 的設定可能要幾分鐘才會生效；如果按鈕出現「origin is not allowed」，等一下再試。
 
 ## 4. Cloudflare Workers（靜態網站）
 
@@ -77,6 +84,7 @@ npm run dev                 # http://127.0.0.1:5173
    |---|---|
    | `VITE_SUPABASE_URL` | 第 2 步的 Project URL |
    | `VITE_SUPABASE_ANON_KEY` | 第 2 步的 anon / publishable key |
+   | `VITE_GOOGLE_CLIENT_ID` | 第 3 步的 OAuth Client ID（選填，見第 3 步第 6 點） |
    | `NODE_VERSION` | `24` 以上的 LTS 版本 |
 4. 部署完成後會得到 `https://lemon-food.<帳號子網域>.workers.dev`，回到第 3 步把這個網址填進 Google 和 Supabase 的設定（下文的「pages 網址」都換成這個網址）。
 

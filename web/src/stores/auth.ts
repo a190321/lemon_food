@@ -13,7 +13,13 @@ export const useAuthStore = defineStore('auth', () => {
     supabase.auth.onAuthStateChange((_event, s) => { session.value = s })
   }
 
-  /** Google 登入；next 是登入後要回到的頁面路徑 */
+  /** 用 Google 按鈕登入後，立刻同步登入狀態（不等 onAuthStateChange） */
+  async function refresh() {
+    const { data } = await supabase.auth.getSession()
+    session.value = data.session
+  }
+
+  /** Google 登入（轉址版，沒設定 VITE_GOOGLE_CLIENT_ID 時使用）；next 是登入後要回到的頁面路徑 */
   async function signInWithGoogle(next = '/') {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -38,5 +44,5 @@ export const useAuthStore = defineStore('auth', () => {
     session.value = null
   }
 
-  return { session, user, init, signInWithGoogle, devSignIn, signOut }
+  return { session, user, init, refresh, signInWithGoogle, devSignIn, signOut }
 })
