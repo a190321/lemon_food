@@ -11,8 +11,8 @@
 - 以**家庭**為單位共用資料，例如兩個大人用各自的帳號，看到同一份資料。
 - 可以設定多個**寶寶**，記錄和備餐都能指定給哪個寶寶。
 - **食譜**可以新增、編輯、搜尋，並能**公開分享**給其他家庭。
-- **備餐計畫**：選食譜排進每一天，**自動產生採買清單**。
-- **用餐記錄**：反應、吃了多少、備註，可以連到食譜與計畫。
+- **預計要煮**：把食譜放進清單，日期、餐別都可以選填（週計畫、幾天一次、不排日期都適用），**自動產生採買清單**，勾選家人同步。
+- **用餐記錄**：反應、吃了多少、備註，可以連到食譜。
 - 品質要達到可以對外上線：有登入、資料隔離、權限寫在資料庫層、有自動化測試、有部署流程。
 
 ### 不做的
@@ -59,9 +59,9 @@ households ─1:n─ household_members ─n:1─ profiles
     ├─1:n─ recipes ─1:n─ recipe_ingredients ─n:1─ ingredients
     │        └─1:n─ recipe_steps
     ├─1:n─ recipe_saves ─n:1─ recipes（可以是別的家庭的公開食譜）
-    ├─1:n─ meal_plans ─1:n─ plan_items ─n:1─ recipes / babies
-    │        └─1:n─ shopping_checks ─n:1─ ingredients
-    └─1:n─ meal_logs ─n:1─ babies / recipes / plan_items
+    ├─1:n─ cook_items ─n:1─ recipes（預計要煮）
+    ├─1:n─ shopping_checks ─n:1─ ingredients（採買勾選）
+    └─1:n─ meal_logs ─n:1─ babies / recipes
 ```
 
 ### 3.2 Schema
@@ -184,36 +184,27 @@ create table recipe_reports (                  -- 預留：檢舉公開食譜，
   created_at   timestamptz not null default now()
 );
 
--- ========== 備餐計畫 ==========
-create table meal_plans (
+-- ========== 預計要煮（取代原本規劃的週計畫，migration 20261220010000）==========
+create table cook_items (
   id            uuid primary key default gen_random_uuid(),
   household_id  uuid not null references households on delete cascade,
-  title         text not null default '',
-  start_date    date not null,
-  end_date      date not null check (end_date >= start_date),
-  notes         text not null default '',        -- 例如「一次煮完的順序」
+  recipe_id     uuid not null references recipes,
+  servings      int  not null check (servings between 1 and 99),
+  date          date,                             -- 選填
+  meal          text check (meal in ('breakfast','lunch','dinner','snack')),  -- 選填
   created_by    uuid not null references profiles,
   created_at    timestamptz not null default now()
 );
 
-create table plan_items (
-  id         uuid primary key default gen_random_uuid(),
-  plan_id    uuid not null references meal_plans on delete cascade,
-  date       date not null,
-  meal       text not null check (meal in ('breakfast','lunch','dinner','snack')),
-  recipe_id  uuid not null references recipes,
-  portions   numeric not null default 1 check (portions > 0),
-  baby_id    uuid references babies               -- 不填 = 家裡所有寶寶
-);
-
 create table shopping_checks (
-  plan_id        uuid not null references meal_plans on delete cascade,
+  household_id   uuid not null references households on delete cascade,
   ingredient_id  uuid not null references ingredients,
   unit           text not null default '',
   checked_by     uuid not null references profiles,
   checked_at     timestamptz not null default now(),
-  primary key (plan_id, ingredient_id, unit)
+  primary key (household_id, ingredient_id, unit)
 );
+-- ingredients 另外加 pantry boolean：水、鹽、油、醬油等常備食材不列入採買清單
 
 -- ========== 用餐記錄 ==========
 create table meal_logs (
@@ -223,7 +214,6 @@ create table meal_logs (
   date          date not null,                    -- 使用者的本地日期，不存時間，避免時區問題
   meal          text check (meal in ('breakfast','lunch','dinner','snack')),
   recipe_id     uuid references recipes,
-  plan_item_id  uuid references plan_items on delete set null,
   dish_name     text not null,                    -- 沒有連食譜時用；有連食譜時存當下的名稱快照
   reaction      text check (reaction in ('love','ok','refuse')),
   amount        text check (amount in ('all','most','half','few')),
@@ -236,14 +226,17 @@ create table meal_logs (
 create index on meal_logs (household_id, date desc);
 create index on meal_logs (baby_id, date desc);
 create index on recipes (visibility) where deleted_at is null;
-create index on plan_items (plan_id, date);
+create index on cook_items (household_id, date);
 ```
 
 ### 3.3 設計說明
 - **反應和份量的值用英文代碼**，例如 `love`，畫面顯示成「愛吃」。之後要改文字或加語言，都不用改資料。
 - **`dish_name` 一律存值**：連了食譜也存，這樣食譜之後改名或刪除，記錄還是看得懂。
-- **份數換算**：一道食譜需要的總份數 = 計畫中該食譜所有 `plan_items.portions` 的總和。換算倍率 = 總份數 ÷ `recipes.servings`。
-- **採買清單不存表**：由 `plan_items` 加上 `recipe_ingredients` 即時算出，用「食材 + 單位」合併；單位不同的就分開列。`shopping_checks` 只記錄勾選狀態，兩個人會看到同步的勾選。
+- **為什麼不做週計畫**：有人一週排一次、有人幾天煮一次，一天煮幾餐也不一定，所以改成一份清單，日期、餐別選填。
+- **份數換算**：清單每一項的倍率 = `cook_items.servings` ÷ `recipes.servings`。
+- **採買清單不存表**：由 `cook_items` 加上 `recipe_ingredients` 即時算出（`domain/plan.ts`），用「食材 + 單位」合併；單位不同的就分開列；常備食材（`ingredients.pantry`）不列入。可以「只算到某一天」，沒排日期的菜一律算進去。
+- **勾選**：`shopping_checks` 只記錄勾選狀態，家人看到同步的勾選。清單已經用不到的勾選會清掉；加入新的一道菜時，它的食材取消勾選（要再買）。
+- **煮好了**：從清單移除該項，跳到記錄頁並帶入食譜、日期（今天以前）、餐別。
 - **`updated_at`** 用 trigger 自動更新。
 - **註冊時**用 trigger 自動建立 `profiles`。
 
@@ -273,7 +266,7 @@ $$;
 | recipe_ingredients、recipe_steps | 跟隨所屬的食譜 | 跟隨所屬的食譜 |
 | recipe_saves | 該家庭成員 | 該家庭成員，而且只能收藏看得到的食譜 |
 | recipe_reports | 只有檢舉人自己 | 登入者可以新增 |
-| meal_plans、plan_items、shopping_checks | 該家庭成員 | 該家庭成員；`plan_items.recipe_id` 必須是看得到的食譜（trigger 檢查） |
+| cook_items、shopping_checks | 該家庭成員 | 該家庭成員；`cook_items.recipe_id` 必須是看得到的食譜 |
 | meal_logs | 該家庭成員 | 該家庭成員 |
 
 **Storage**
@@ -305,29 +298,25 @@ $$;
 |---|---|---|
 | `/login` | 登入 | 只有 Google 登入（Supabase Auth 的 Google provider） |
 | `/onboarding` | 初次設定 | 建立家庭或輸入邀請碼加入，接著新增第一個寶寶 |
-| `/` | 記錄（P2）→ 今天（P4） | P2：統計、新增記錄（含「最近吃過的菜」快速帶入）、可依反應篩選的歷史記錄。P4 加入計畫後改為今天的餐點 |
-| `/logs/:id` | 編輯記錄 | 可以從食譜帶入；可以從計畫項目帶入（日期、餐別、食譜、寶寶） |
-| `/recipes` | 食譜 | 分頁：我們家／收藏／探索公開；可以搜尋、依標籤和月齡篩選 |
-| `/recipes/:id` | 食譜詳情 | 食材（可以調整份數）、步驟、過敏警告、這道菜的歷史反應；可以收藏、複製、加入計畫 |
+| `/` | 記錄 | 統計、新增記錄（菜名從食譜選或自己填寫，「最近吃過的菜」快速帶入）、可依反應篩選的歷史記錄 |
+| `/logs/:id` | 編輯記錄 | 菜名從食譜選或自己填寫 |
+| `/recipes` | 食譜 | 分頁：所有食譜／預計要煮（`?tab=plan`，含採買清單）。之後 P5 再加收藏／探索公開 |
+| `/recipes/:id` | 食譜詳情 | 食材（可以調整份數）、步驟、過敏警告、這道菜的歷史反應；「記錄」按鈕、加入預計要煮；P5 再加收藏、複製 |
 | `/recipes/new`、`/recipes/:id/edit` | 編輯食譜 | 食材用自動完成選取（找不到就新增到字典）、步驟可以排序 |
-| `/plans` | 計畫列表 | 依週顯示 |
-| `/plans/:id` | 計畫 | 週曆排餐、採買清單（可以勾選，兩個人同步）、備註 |
 | `/settings` | 設定 | 個人資料、家庭成員與邀請、寶寶管理（新增、編輯、封存、避開食材） |
 
 ### 6.2 寶寶選擇
 - 每筆記錄都**一定要有寶寶**（`meal_logs.baby_id` 不能是空的），但使用者通常不需要手動選：
   - **只有一個寶寶**（不算已封存的）：任何地方都不顯示寶寶選擇器，新增記錄時自動帶入那個寶寶。
   - **有兩個以上**：頁首有寶寶切換，記錄和統計依目前選的寶寶篩選。新增記錄時預設帶入目前選的寶寶，需要時可以在表單裡改。目前選的寶寶記在 `localStorage`，下次打開還是同一個。
-  - **從計畫項目記錄**：如果那一項有指定寶寶，就帶入那個寶寶；沒有指定的話，就依上面的規則。
-- 計畫裡每一項都可以指定寶寶；只有一個寶寶時，這個欄位不顯示。
 - 寶寶有設定生日時，食譜頁會顯示「適合」或「月齡未到」。
 - 食譜含有寶寶**過敏**的食材時，顯示紅色警告；含有**避開**的食材時，顯示黃色提示。
 
 ### 6.3 主要流程
 1. **初次使用**：登入 → 建立家庭「我們家」 → 新增寶寶「檸檬」 → 進入今天頁。
 2. **邀請另一半**：設定 → 產生邀請連結 → 對方打開、登入 → 自動加入家庭。
-3. **排一週備餐**：計畫 → 新增（選週） → 在每一天加入食譜 → 查看採買清單 → 去買菜時逐項打勾。
-4. **記錄一餐**：今天頁點那一餐的「記錄」 → 選反應和份量 → 存檔。
+3. **備餐**：食譜 → 加入預計要煮（可選日期、餐別、份數） → 食譜頁「預計要煮」分頁看採買清單 → 去買菜時逐項打勾 → 煮完按「煮好了」。
+4. **記錄一餐**：記錄頁選食譜或自己填菜名（或從食譜頁、清單的「煮好了」帶入） → 選反應和份量 → 存檔。
 5. **分享食譜**：食譜詳情 → 設為公開 → 其他家庭在探索頁收藏或複製。
 
 ### 6.4 錯誤處理（沒有離線功能）
@@ -364,14 +353,7 @@ $$;
 ---
 
 ## 8. 舊資料搬遷
-1. 在新版的「設定 → 從舊版匯入記錄」貼上舊版 `index.html` 裡的 `API_URL`，按「讀取」。
-2. 由瀏覽器直接讀取 Apps Script 的 GET 端點（有 CORS），再用**登入者自己的權限**寫入，不需要 service role key：
-   - 日期依 `normalizeLegacyDate` 轉成 `YYYY-MM-DD`；缺菜名或日期無法辨識的不匯入，並顯示筆數。
-   - 反應和份量轉成代碼；舊記錄的食材放進備註（「食材：…」），資訊不會遺失。
-   - 原本的 id 存在 `meal_logs.legacy_id`，`unique (household_id, legacy_id)`，重複匯入會略過。
-   - 有多個寶寶時可以選要匯入給誰。
-   - 連結食譜留到 P3（屆時依菜名對應）。
-3. 新版上線並確認資料正確後，舊的 GitHub Pages 頁面改成導向新網址，Apps Script 部署停用。
+舊版 Apps Script 裡實際上沒有資料（讀取結果 0 筆），所以 P2 做的「從舊版匯入」已經拿掉（migration `20261220000000_drop_legacy_import.sql` 刪除 `meal_logs.legacy_id`）。舊的 GitHub Pages 頁面之後改成導向新網址，Apps Script 部署停用。
 
 ---
 
@@ -382,7 +364,7 @@ $$;
 | **P1 基礎** | 建立 Vite 專案、Tailwind、PWA、Cloudflare Pages 部署；Supabase schema 與 RLS；登入、onboarding、邀請、寶寶管理 | 兩個帳號能加入同一個家庭；RLS 測試證明別的家庭讀不到資料 |
 | **P2 記錄** | 記錄的新增、修改、刪除、統計、篩選；搬遷舊資料 | 舊記錄全部出現且日期正確；可以取代舊版日常使用 |
 | **P3 食譜** | 食譜的新增、修改、刪除、食材字典、份數換算、封面圖、過敏與月齡提示 | 兩道現有食譜改用資料呈現，內容與現在的備餐卡一致 |
-| **P4 計畫** | 週計畫、採買清單合併、勾選同步、從計畫記錄 | 重現現在「牛肉 3 份、鮭魚 2 份」的備餐卡與採買清單 |
+| **P4 預計要煮** | 預計要煮清單（日期、餐別選填）、採買清單合併、常備食材排除、勾選同步、煮好了跳到記錄 | 重現現在「牛肉 3 份、鮭魚 2 份」的備餐卡與採買清單 |
 | **P5 分享** | 公開、探索、收藏、複製、檢舉欄位；`public_recipes` view；隱私檢查 | 另一個測試家庭能看到、收藏、複製，但不能修改；看不到任何寶寶資料 |
 | **P6 上線準備** | 隱私權政策與服務條款頁、刪除帳號與資料、錯誤監控、資料庫備份排程、效能檢查 | 正式網域上線 |
 
@@ -391,7 +373,7 @@ $$;
 ## 10. 測試策略
 - **RLS 測試**：用兩個測試家庭各自的 JWT 對每個資料表做讀寫，確認不會越權。這是上線前的必要條件。
 - **單元測試**：採買清單合併（同單位加總、不同單位分開、份數換算）、月齡計算、過敏比對。
-- **E2E 測試**：onboarding → 新增食譜 → 排計畫 → 記錄 → 統計。
+- **E2E 測試**：onboarding → 新增食譜 → 加入預計要煮 → 採買勾選 → 煮好了記錄 → 統計。
 - CI：GitHub Actions 在每個 PR 跑 lint、型別檢查、Vitest；Playwright 對 Cloudflare 的預覽網址執行。
 
 ---
@@ -400,7 +382,7 @@ $$;
 
 1. **App 名稱與網域**：正式名稱「寶貝吃什麼」（原本叫「檸檬煮食」）。**不買網域**，正式站也用 Cloudflare 免費的 `*.workers.dev` 網址。名稱集中放在 `src/i18n/zh-TW.ts` 和 PWA manifest，之後改名只要改這兩處。
 2. **食材字典**：migration `20261219020000_p3_recipes.sql` 內建約 110 種常見的副食品食材，包含分類與過敏原標記。使用者新增的食材 v1 不審核，直接可用；重複的之後由管理員合併（把 `recipe_ingredients` 改指到同一筆再刪除）。
-3. **單位換算**：v1 只合併**完全相同**的單位。換算（g 和 kg、ml 和杯）等實際使用後確認有需要再做；`domain/shopping.ts` 預留換算表的介面。
+3. **單位換算**：v1 只合併**完全相同**的單位。換算（g 和 kg、ml 和杯）等實際使用後確認有需要再做；之後在 `domain/plan.ts` 加換算表。
 4. **公開內容管理**：v1 由專案擁有者在 Supabase Dashboard 處理 `recipe_reports`，下架方式是把該食譜設為軟刪除。管理後台等 P6 之後，使用者變多再做。
 
 ## 12. 開發環境

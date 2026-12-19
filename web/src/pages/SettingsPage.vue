@@ -8,6 +8,7 @@ import { supabase, errorMessage } from '@/lib/supabase'
 import { useAuthStore } from '@/stores/auth'
 import { useHouseholdStore, type Baby } from '@/stores/household'
 import { useRecipesStore } from '@/stores/recipes'
+import { usePlanStore } from '@/stores/plan'
 import { formatAge } from '@/domain/age'
 import { roleLabel } from '@/i18n/zh-TW'
 
@@ -66,6 +67,7 @@ async function signOut() {
   await auth.signOut()
   hh.reset()
   useRecipesStore().reset()
+  usePlanStore().reset()
   await router.replace('/login')
 }
 </script>

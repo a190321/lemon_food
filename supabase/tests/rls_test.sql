@@ -2,7 +2,7 @@
 -- 角色：A = 家庭 A 的擁有者；B = 被 A 邀請加入的成員；C = 另一個家庭（外人）
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(38);
+select plan(46);
 
 -- ---------- 測試工具 ----------
 create function pg_temp.login(uid uuid) returns void language sql as $$
@@ -127,6 +127,28 @@ update household_invites set used_at = null, used_by = null, expires_at = now() 
 select pg_temp.login('00000000-0000-0000-0000-00000000000c');
 select throws_ok($$ select accept_invite((select code from t.codes)) $$, 'P0001', 'invite expired', '過期的邀請碼不能用');
 select pg_temp.logout();
+
+-- ---------- 預計要煮、採買勾選 ----------
+select pg_temp.login('00000000-0000-0000-0000-00000000000b');
+select lives_ok($$ insert into cook_items (household_id, recipe_id, servings, date)
+  select (select v from t.ids where k='hA'), (select v from t.ids where k='rSoup'), 2, '2026-12-22' $$, 'B 可以把食譜加入預計要煮');
+select lives_ok($$ insert into shopping_checks (household_id, ingredient_id, unit)
+  select (select v from t.ids where k='hA'), id, 'g' from ingredients where name = '南瓜' $$, 'B 可以勾選採買項目');
+select pg_temp.logout();
+
+select pg_temp.login('00000000-0000-0000-0000-00000000000c');
+select is((select count(*) from cook_items)::int, 0, 'C 看不到 A 的預計要煮');
+select is((select count(*) from shopping_checks)::int, 0, 'C 看不到 A 的採買勾選');
+select throws_ok($$ insert into cook_items (household_id, recipe_id, servings)
+  select (select v from t.ids where k='hA'), (select v from t.ids where k='rPub'), 1 $$,
+  '42501', null, 'C 不能在 A 的家庭加入預計要煮');
+select throws_ok($$ insert into cook_items (household_id, recipe_id, servings)
+  select (select v from t.ids where k='hC'), (select v from t.ids where k='rPriv'), 1 $$,
+  '42501', null, 'C 不能把 A 的私人食譜加入自己的清單');
+select lives_ok($$ insert into cook_items (household_id, recipe_id, servings)
+  select (select v from t.ids where k='hC'), (select v from t.ids where k='rPub'), 1 $$, 'C 可以把公開食譜加入自己的清單');
+select pg_temp.logout();
+select ok((select pantry from ingredients where name = '水'), '水是常備食材，不列入採買');
 
 -- ---------- 未登入 ----------
 set local role anon;

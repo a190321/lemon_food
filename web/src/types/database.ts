@@ -69,6 +69,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"cook_items": {
+                  Row: {
+                    "created_at": string,"created_by": string,"date": string | null,"household_id": string,"id": string,"meal": string | null,"recipe_id": string,"servings": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string,"date"?: string | null,"household_id": string,"id"?: string,"meal"?: string | null,"recipe_id": string,"servings": number
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string,"date"?: string | null,"household_id"?: string,"id"?: string,"meal"?: string | null,"recipe_id"?: string,"servings"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cook_items_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cook_items_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cook_items_recipe_id_fkey"
+      columns: ["recipe_id"]
+isOneToOne: false
+      referencedRelation: "recipes"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"household_invites": {
                   Row: {
                     "code": string,"created_by": string,"expires_at": string,"household_id": string,"id": string,"used_at": string | null,"used_by": string | null
@@ -149,14 +181,14 @@ isOneToOne: false
                   ]
                 },"ingredients": {
                   Row: {
-                    "allergens": (string)[],"category": string,"created_at": string,"created_by": string | null,"id": string,"name": string
+                    "allergens": (string)[],"category": string,"created_at": string,"created_by": string | null,"id": string,"name": string,"pantry": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "allergens"?: (string)[],"category"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string
+                    "allergens"?: (string)[],"category"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string,"pantry"?: boolean
                   }
                   Update: {
-                    "allergens"?: (string)[],"category"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string
+                    "allergens"?: (string)[],"category"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string,"pantry"?: boolean
                   }
                   Relationships: [
                     {
@@ -169,14 +201,14 @@ isOneToOne: false
                   ]
                 },"meal_logs": {
                   Row: {
-                    "amount": string | null,"baby_id": string,"created_at": string,"created_by": string,"date": string,"dish_name": string,"household_id": string,"id": string,"meal": string | null,"note": string,"plan_item_id": string | null,"reaction": string | null,"recipe_id": string | null,"updated_at": string
+                    "amount": string | null,"baby_id": string,"created_at": string,"created_by": string,"date": string,"dish_name": string,"household_id": string,"id": string,"meal": string | null,"note": string,"reaction": string | null,"recipe_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount"?: string | null,"baby_id": string,"created_at"?: string,"created_by"?: string,"date": string,"dish_name": string,"household_id": string,"id"?: string,"meal"?: string | null,"note"?: string,"plan_item_id"?: string | null,"reaction"?: string | null,"recipe_id"?: string | null,"updated_at"?: string
+                    "amount"?: string | null,"baby_id": string,"created_at"?: string,"created_by"?: string,"date": string,"dish_name": string,"household_id": string,"id"?: string,"meal"?: string | null,"note"?: string,"reaction"?: string | null,"recipe_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "amount"?: string | null,"baby_id"?: string,"created_at"?: string,"created_by"?: string,"date"?: string,"dish_name"?: string,"household_id"?: string,"id"?: string,"meal"?: string | null,"note"?: string,"plan_item_id"?: string | null,"reaction"?: string | null,"recipe_id"?: string | null,"updated_at"?: string
+                    "amount"?: string | null,"baby_id"?: string,"created_at"?: string,"created_by"?: string,"date"?: string,"dish_name"?: string,"household_id"?: string,"id"?: string,"meal"?: string | null,"note"?: string,"reaction"?: string | null,"recipe_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -198,71 +230,7 @@ isOneToOne: false
       referencedRelation: "households"
       referencedColumns: ["id"]
     },{
-      foreignKeyName: "meal_logs_plan_item_id_fkey"
-      columns: ["plan_item_id"]
-isOneToOne: false
-      referencedRelation: "plan_items"
-      referencedColumns: ["id"]
-    },{
       foreignKeyName: "meal_logs_recipe_id_fkey"
-      columns: ["recipe_id"]
-isOneToOne: false
-      referencedRelation: "recipes"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"meal_plans": {
-                  Row: {
-                    "created_at": string,"created_by": string,"end_date": string,"household_id": string,"id": string,"notes": string,"start_date": string,"title": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"created_by"?: string,"end_date": string,"household_id": string,"id"?: string,"notes"?: string,"start_date": string,"title"?: string
-                  }
-                  Update: {
-                    "created_at"?: string,"created_by"?: string,"end_date"?: string,"household_id"?: string,"id"?: string,"notes"?: string,"start_date"?: string,"title"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "meal_plans_created_by_fkey"
-      columns: ["created_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "meal_plans_household_id_fkey"
-      columns: ["household_id"]
-isOneToOne: false
-      referencedRelation: "households"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"plan_items": {
-                  Row: {
-                    "baby_id": string | null,"date": string,"id": string,"meal": string,"plan_id": string,"portions": number,"recipe_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "baby_id"?: string | null,"date": string,"id"?: string,"meal": string,"plan_id": string,"portions"?: number,"recipe_id": string
-                  }
-                  Update: {
-                    "baby_id"?: string | null,"date"?: string,"id"?: string,"meal"?: string,"plan_id"?: string,"portions"?: number,"recipe_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "plan_items_baby_id_fkey"
-      columns: ["baby_id"]
-isOneToOne: false
-      referencedRelation: "babies"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "plan_items_plan_id_fkey"
-      columns: ["plan_id"]
-isOneToOne: false
-      referencedRelation: "meal_plans"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "plan_items_recipe_id_fkey"
       columns: ["recipe_id"]
 isOneToOne: false
       referencedRelation: "recipes"
@@ -421,14 +389,14 @@ isOneToOne: false
                   ]
                 },"shopping_checks": {
                   Row: {
-                    "checked_at": string,"checked_by": string,"ingredient_id": string,"plan_id": string,"unit": string
+                    "checked_at": string,"checked_by": string,"household_id": string,"ingredient_id": string,"unit": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "checked_at"?: string,"checked_by"?: string,"ingredient_id": string,"plan_id": string,"unit"?: string
+                    "checked_at"?: string,"checked_by"?: string,"household_id": string,"ingredient_id": string,"unit"?: string
                   }
                   Update: {
-                    "checked_at"?: string,"checked_by"?: string,"ingredient_id"?: string,"plan_id"?: string,"unit"?: string
+                    "checked_at"?: string,"checked_by"?: string,"household_id"?: string,"ingredient_id"?: string,"unit"?: string
                   }
                   Relationships: [
                     {
@@ -438,16 +406,16 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "shopping_checks_household_id_fkey"
+      columns: ["household_id"]
+isOneToOne: false
+      referencedRelation: "households"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "shopping_checks_ingredient_id_fkey"
       columns: ["ingredient_id"]
 isOneToOne: false
       referencedRelation: "ingredients"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "shopping_checks_plan_id_fkey"
-      columns: ["plan_id"]
-isOneToOne: false
-      referencedRelation: "meal_plans"
       referencedColumns: ["id"]
     }
                   ]
@@ -485,9 +453,6 @@ isOneToOne: false
                            },
 "is_owner":
 { Args: { "hid": string }; Returns: boolean
-                           },
-"plan_household":
-{ Args: { "pid": string }; Returns: string
                            },
 "save_recipe":
 { Args: { "p": Json }; Returns: string

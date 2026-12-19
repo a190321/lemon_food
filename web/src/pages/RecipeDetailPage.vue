@@ -2,17 +2,21 @@
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
+import ChipGroup from '@/components/ChipGroup.vue'
 import { coverUrl, getRecipe, recipeHistory, type RecipeDetail } from '@/lib/recipes'
 import { errorMessage } from '@/lib/supabase'
 import { useHouseholdStore } from '@/stores/household'
 import { useRecipesStore } from '@/stores/recipes'
+import { usePlanStore } from '@/stores/plan'
 import { ageStatus, checkAvoid, formatQuantity, scaleQuantity } from '@/domain/recipes'
-import { reactionLabel } from '@/i18n/zh-TW'
+import { MEALS, type Meal } from '@/domain/logs'
+import { mealLabel, reactionLabel } from '@/i18n/zh-TW'
 
 const route = useRoute()
 const router = useRouter()
 const hh = useHouseholdStore()
 const rs = useRecipesStore()
+const plan = usePlanStore()
 const id = String(route.params.id)
 
 const recipe = ref<RecipeDetail | null>(null)
@@ -24,7 +28,7 @@ const error = ref('')
 async function load() {
   loading.value = true; error.value = ''
   try {
-    await rs.ensureLoaded()
+    await Promise.all([rs.ensureLoaded(), plan.load()])
     recipe.value = await getRecipe(id)
     if (recipe.value) servings.value = recipe.value.servings
   } catch (e) { error.value = errorMessage(e) } finally { loading.value = false }
@@ -45,6 +49,31 @@ const avoidReason = (ingredientId: string) =>
 const age = computed(() => ageStatus(recipe.value?.min_age_months ?? null, baby.value?.birth_date ?? null))
 const img = computed(() => coverUrl(recipe.value?.cover_path ?? null))
 const isOwn = computed(() => recipe.value?.household_id === hh.household?.id)
+
+// ---------- 加入預計要煮 ----------
+const adding = ref(false)
+const planDate = ref('')
+const planMeal = ref<Meal | null>(null)
+const planBusy = ref(false)
+const planNotice = ref('')
+const inPlan = computed(() => plan.sorted.filter(it => it.recipe_id === id))
+function openAdd() {
+  adding.value = !adding.value
+  planNotice.value = ''
+}
+async function addToPlan() {
+  planBusy.value = true; error.value = ''
+  try {
+    await plan.add(
+      { recipe_id: id, servings: servings.value, date: planDate.value || null, meal: planMeal.value },
+      recipe.value!.recipe_ingredients.map(i => i.ingredient_id),
+    )
+    adding.value = false; planDate.value = ''; planMeal.value = null
+    planNotice.value = '已加入預計要煮'
+  } catch (e) { error.value = errorMessage(e) } finally { planBusy.value = false }
+}
+const planLabel = (it: { date: string | null; meal: Meal | null; servings: number }) =>
+  [it.date ? it.date.slice(5).replace('-', '/') : '未排日期', it.meal ? mealLabel[it.meal] : '', `${it.servings} 份`].filter(Boolean).join('・')
 
 function logThis() {
   router.push({ path: '/', query: { dish: recipe.value!.title, recipe: recipe.value!.id } })
@@ -78,6 +107,23 @@ function logThis() {
     </div>
     <div v-if="avoid.avoid.length" class="mt-2 rounded-xl bg-[#f3d58a] px-3 py-2">
       含有{{ baby?.nickname }}要避開的食材：{{ avoid.avoid.join('、') }}
+    </div>
+
+    <div v-if="!recipe.deleted_at" class="mt-3">
+      <button class="btn-ghost w-full" :aria-expanded="adding" @click="openAdd">＋ 加入預計要煮</button>
+      <p v-if="planNotice" class="mt-1 text-sm text-good" role="status">{{ planNotice }}</p>
+      <p v-if="inPlan.length" class="mt-1 text-sm text-muted">
+        已在清單：{{ inPlan.map(planLabel).join('；') }}
+        <RouterLink to="/recipes?tab=plan" class="btn-link">看清單</RouterLink>
+      </p>
+      <form v-if="adding" class="mt-2 rounded-xl bg-soft p-3" @submit.prevent="addToPlan">
+        <label class="field mt-0" for="plan-date">哪天煮（可不填）</label>
+        <input id="plan-date" v-model="planDate" class="input" type="date">
+        <span class="field">餐別（可不選）</span>
+        <ChipGroup v-model="planMeal" label="餐別" :options="MEALS" :labels="mealLabel" allow-empty />
+        <p class="mt-2 text-sm">份數：<b>{{ servings }} 份</b><span class="text-muted">（在下方「食材」調整）</span></p>
+        <button type="submit" class="btn-primary mt-3 w-full" :disabled="planBusy">{{ planBusy ? '加入中…' : '加入清單' }}</button>
+      </form>
     </div>
 
     <p v-if="recipe.description" class="mt-3 whitespace-pre-line">{{ recipe.description }}</p>

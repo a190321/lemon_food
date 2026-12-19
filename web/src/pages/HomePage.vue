@@ -9,8 +9,8 @@ import { useHouseholdStore } from '@/stores/household'
 import { useRecipesStore } from '@/stores/recipes'
 import { errorMessage } from '@/lib/supabase'
 import { PAGE_SIZE, createLog, listLogs, logStats, recentDishNames } from '@/lib/logs'
-import { REACTIONS, topDishes, type MealLog, type Reaction } from '@/domain/logs'
-import { formatAge } from '@/domain/age'
+import { MEALS, REACTIONS, topDishes, type Meal, type MealLog, type Reaction } from '@/domain/logs'
+import { formatAge, localDate } from '@/domain/age'
 import { reactionColor, reactionLabel } from '@/i18n/zh-TW'
 
 const hh = useHouseholdStore()
@@ -20,6 +20,9 @@ const router = useRouter()
 // 從食譜頁按「記錄這一餐」會帶 ?dish=菜名
 const presetDish = computed(() => (typeof route.query.dish === 'string' ? route.query.dish : ''))
 const presetRecipe = computed(() => (typeof route.query.recipe === 'string' ? route.query.recipe : null))
+// 從「預計要煮」按「煮好了」還會帶日期、餐別
+const presetDate = computed(() => (typeof route.query.date === 'string' && route.query.date <= localDate() ? route.query.date : undefined))
+const presetMeal = computed(() => (MEALS as readonly string[]).includes(String(route.query.meal)) ? route.query.meal as Meal : undefined)
 rs.ensureLoaded().catch(() => {})
 const baby = computed(() => hh.currentBaby)
 
@@ -89,7 +92,7 @@ watch([() => baby.value?.id, filter], refresh, { immediate: true })
     <h2 class="text-lg font-bold">新增記錄</h2>
     <LogForm
       :key="`${baby?.id}-${presetDish}`" submit-label="儲存記錄" reset-on-submit :recent-dishes="dishes"
-      :recipes="rs.recipes" :initial="presetDish ? { dish_name: presetDish, recipe_id: presetRecipe } : undefined" :on-submit="save"
+      :recipes="rs.recipes" :initial="presetDish ? { dish_name: presetDish, recipe_id: presetRecipe, date: presetDate, meal: presetMeal } : undefined" :on-submit="save"
     />
     <p v-if="notice" class="mt-2 text-center text-sm text-good" role="status">{{ notice }}</p>
   </section>
