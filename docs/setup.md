@@ -10,7 +10,8 @@
 npm install
 npm run db:start            # 啟動本機 Supabase（第一次會下載映像檔）
 npx supabase status -o env  # 取得 API_URL 與 ANON_KEY
-cp .env.example .env        # 填入 VITE_SUPABASE_URL、VITE_SUPABASE_ANON_KEY
+copy .env.example .env      # Windows cmd；Mac/Linux 用 cp。已經有 .env 就跳過，不然會被蓋掉
+                            # 打開 .env 填入 VITE_SUPABASE_URL、VITE_SUPABASE_ANON_KEY
 npm run dev                 # http://127.0.0.1:5173
 ```
 
@@ -34,7 +35,7 @@ npm run dev                 # http://127.0.0.1:5173
    ```bash
    npx supabase login
    npx supabase link --project-ref <專案 ref，在網址 /project/ 後面那段>
-   npx supabase db push
+   npx supabase db push --remote   # 一定要加 --remote，不然只會推到本機
    ```
 3. Dashboard →「Authentication → Sign In / Providers」：
    - **Email：關閉**（正式環境只用 Google 登入）
@@ -47,7 +48,9 @@ npm run dev                 # http://127.0.0.1:5173
 1. 到 https://console.cloud.google.com 新增專案 `lemon-food`。
 2.「API 和服務 → OAuth 同意畫面」：
    - User Type 選「外部」，填 App 名稱「檸檬煮食」和支援 email。
-   - 發布狀態維持「測試中」的話，只有加入「測試使用者」的 Google 帳號能登入。自用階段先把你和家人的帳號加進去；要開放給其他人時再按「發布應用程式」。
+   - 自用階段維持「**測試中**」：到「目標對象 → 測試使用者」加入要登入的 Gmail，**自己的帳號也要加**。不在名單上的帳號不能登入。
+   - 如果某個帳號被判定「不符合資格」：先檢查拼字；Family Link 兒童帳號和公司、學校的 Workspace 帳號常會這樣，請改用個人 Gmail。
+   - 要開放給其他家庭時，在「品牌宣傳」填好應用程式名稱、支援 email、開發人員聯絡資訊（先不要上傳 logo，上傳了會觸發品牌驗證），再到「目標對象」按「發布應用程式」。只要求 email、名稱、大頭貼時不需要送審。
 3.「憑證 → 建立憑證 → OAuth 用戶端 ID」：
    - 類型：網頁應用程式
    - 已授權的 JavaScript 來源：`https://<你的 pages 網址>.pages.dev`

@@ -14,7 +14,7 @@ Vue 3 + TypeScript + Vite + Tailwind CSS（PWA）／Supabase（Postgres、Auth�
 ```bash
 npm install
 npm run db:start      # 需要 Docker Desktop
-cp .env.example .env  # 填入 npx supabase status -o env 的 API_URL 與 ANON_KEY
+copy .env.example .env  # Windows（Mac/Linux 用 cp）；填入 npx supabase status -o env 的 API_URL 與 ANON_KEY
 npm run dev
 ```
 
